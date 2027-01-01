@@ -1,0 +1,11 @@
+URL handle,Title,SKU,Price,Compare-at price,Product image URL,Image alt text
+river-glaze,青瓷圆耳饰,RC-01,68.00,98.00,https://example.org/river-a.jpg,青瓷耳饰正面
+river-glaze,,RC-02,72.00,98.00,https://example.org/river-b.jpg,青瓷耳饰侧面
+orchid,兰花银簪,OR-08,128,168,https://example.org/orchid.jpg,
+cloud,云纹手链,rc-02,99,89,https://example.org/cloud.jpg,银色云纹手链
+moon,月白发夹,MN-01,￥59,,https://example.org/moon.jpg,月白发夹
+amber,琥珀胸针,AM-02,138.00,,images/amber.jpg,琥珀胸针
+pine,松石项链,PN-09,179.00,239.00,https://example.org/pine.jpg,松石吊坠
+silk,宋锦耳坠,,66.00,,https://example.org/silk.jpg,宋锦耳坠
+dawn,晨露手绳,DW-05,42.00,48.00,https://example.org/dawn.jpg,红色手绳
+dawn,,,,,https://example.org/dawn-side.jpg,编绳细节

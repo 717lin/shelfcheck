@@ -1,0 +1,7 @@
+# Keep real shop exports and audit reports off Git.
+*.csv
+*.tsv
+*.json
+!examples/clean.csv
+!examples/products.csv
+.DS_Store

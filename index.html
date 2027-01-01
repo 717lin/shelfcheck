@@ -1,0 +1,1318 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; img-src data:; base-uri 'none'; form-action 'none'"
+    />
+    <title>ShelfCheck · 商品目录体检</title>
+    <style>
+      :root {
+        --ink: #142f2d;
+        --sub: #526964;
+        --accent: #08634e;
+        --muted: #e3eae6;
+        --paper: #f4f6f3;
+        --error: #a63320;
+        --warn: #82500b;
+        --ui:
+          Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft Yahei',
+          sans-serif;
+        --num: 'SFMono-Regular', Consolas, monospace;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        color: var(--ink);
+        background: var(--paper);
+        font: 14px/1.55 var(--ui);
+        -webkit-font-smoothing: antialiased;
+      }
+      button,
+      input,
+      select {
+        font: inherit;
+        color: inherit;
+      }
+      button,
+      select {
+        cursor: pointer;
+      }
+      button,
+      input,
+      select {
+        border-radius: 9px;
+        border: 1px solid #d1ddd7;
+        min-height: 38px;
+        background: white;
+        padding: 7px 13px;
+      }
+      button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        font-weight: 550;
+        white-space: nowrap;
+      }
+      button:hover {
+        background: #f0f6f2;
+        border-color: #b2c6bc;
+      }
+      button:disabled {
+        opacity: 0.52;
+        cursor: default;
+      }
+      button.fill {
+        background: var(--accent);
+        color: white;
+        border-color: var(--accent);
+      }
+      button.fill:hover {
+        background: #124e42;
+      }
+      button.text {
+        border: none;
+        background: transparent;
+        color: var(--accent);
+        padding-inline: 7px;
+      }
+      button.text:hover {
+        text-decoration: underline;
+      }
+      :focus-visible {
+        outline: 3px solid #2fa68d;
+        outline-offset: 3px;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      svg {
+        width: 18px;
+        height: 18px;
+        flex: none;
+      }
+      header {
+        background: white;
+        border-bottom: 1px solid var(--muted);
+      }
+      .wrap {
+        max-width: 1160px;
+        width: calc(100% - 104px);
+        margin-inline: auto;
+      }
+      .bar,
+      .brand,
+      .row,
+      .toolbar,
+      .filters,
+      .btns,
+      .file-name,
+      .statline,
+      footer,
+      .heading {
+        display: flex;
+        align-items: center;
+      }
+      .bar,
+      .row,
+      .toolbar,
+      .statline,
+      .heading,
+      footer {
+        justify-content: space-between;
+        gap: 14px;
+      }
+      .bar {
+        min-height: 70px;
+      }
+      .brand {
+        font-weight: 710;
+        font-size: 22px;
+        letter-spacing: -1px;
+        gap: 9px;
+      }
+      .brand svg {
+        width: 34px;
+        height: 34px;
+      }
+      .secure {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+        color: var(--sub);
+      }
+      .btns {
+        gap: 9px;
+        flex-wrap: wrap;
+      }
+      .heading {
+        padding: 30px 0 21px;
+      }
+      h1 {
+        font-size: 29px;
+        letter-spacing: -0.8px;
+      }
+      .heading p {
+        margin-top: 4px;
+        color: var(--sub);
+      }
+      .heading button {
+        min-height: 42px;
+      }
+      .dash,
+      .panel {
+        background: white;
+        border: 1px solid #dce5de;
+        border-radius: 16px;
+        overflow: hidden;
+      }
+      .dash {
+        display: grid;
+        grid-template-columns: 1.45fr 1fr 1fr;
+        position: relative;
+      }
+      .tile {
+        min-width: 0;
+        padding: 23px 26px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 8px;
+      }
+      .tile + .tile {
+        border-left: 1px solid var(--muted);
+      }
+      .file {
+        background: #103f36;
+        color: white;
+      }
+      .file-name {
+        gap: 9px;
+      }
+      .file-name b {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-weight: 580;
+        min-width: 0;
+      }
+      .tag {
+        font-size: 11px;
+        line-height: 1.75;
+        padding: 1px 8px;
+        border-radius: 5px;
+        background: #335d54;
+        color: #e1f3ec;
+        white-space: nowrap;
+      }
+      #summary {
+        font-size: 22px;
+        font-weight: 600;
+        line-height: 1.3;
+      }
+      .file .sub {
+        color: #d3e4df;
+      }
+      .sub {
+        font-size: 13px;
+        color: var(--sub);
+      }
+      .tile .hero {
+        font: 650 32px/1.1 var(--ui);
+        letter-spacing: -1px;
+        font-variant-numeric: tabular-nums;
+      }
+      .hero span {
+        font-size: 14px;
+        color: var(--sub);
+        font-weight: 500;
+        letter-spacing: 0;
+      }
+      .progress {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        height: 8px;
+        margin: 2px 0 1px;
+      }
+      .progress i {
+        min-width: 0;
+        display: block;
+        border-radius: 4px;
+        height: 7px;
+      }
+      .error-bar {
+        background: #d66347;
+      }
+      .warn-bar {
+        background: #e7ae42;
+      }
+      .good-bar {
+        background: #33a484;
+      }
+      .ring {
+        position: relative;
+        border-radius: 50%;
+        background: conic-gradient(#238f72 var(--part), #e5eeea 0);
+        width: 54px;
+        aspect-ratio: 1;
+      }
+      .ring::after {
+        content: '';
+        position: absolute;
+        inset: 7px;
+        border-radius: 50%;
+        background: white;
+      }
+      .statline {
+        align-items: center;
+      }
+      .caption {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        color: var(--sub);
+        font-size: 13px;
+      }
+      .dot::before {
+        content: '';
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        margin-right: 6px;
+        background: var(--color);
+      }
+      .tip {
+        padding: 11px 3px 17px;
+        color: var(--sub);
+        font-size: 12px;
+        overflow-wrap: anywhere;
+      }
+      .panelTop {
+        padding: 19px 23px 14px;
+      }
+      h2 {
+        font-size: 18px;
+        line-height: 1.4;
+        font-weight: 630;
+      }
+      .toolbar {
+        margin-top: 16px;
+        flex-wrap: wrap;
+      }
+      .filters {
+        gap: 5px;
+        background: #f1f4f2;
+        border-radius: 10px;
+        padding: 4px;
+      }
+      .filters button {
+        padding: 5px 13px;
+        min-height: 33px;
+        color: var(--sub);
+        background: none;
+        border-color: transparent;
+        font-size: 13px;
+      }
+      .filters button[aria-pressed='true'] {
+        background: white;
+        color: #164e40;
+        box-shadow: 0 1px 3px #14352d1f;
+        border-color: #dce4df;
+      }
+      .search {
+        position: relative;
+        flex: 1;
+        min-width: 200px;
+        max-width: 345px;
+      }
+      .search svg {
+        position: absolute;
+        top: 11px;
+        left: 12px;
+        color: #738581;
+        pointer-events: none;
+      }
+      .search input {
+        width: 100%;
+        padding-left: 38px;
+        min-height: 41px;
+      }
+      .tablehead,
+      .finding {
+        display: grid;
+        grid-template-columns: 102px 90px minmax(118px, 1fr) minmax(139px, 1.1fr) minmax(245px, 2.9fr);
+        align-items: center;
+        gap: 10px;
+        padding: 14px 23px;
+      }
+      .tablehead {
+        background: #f6f8f6;
+        color: var(--sub);
+        font-size: 12px;
+        padding-block: 10px;
+        border-block: 1px solid #e3eae5;
+      }
+      .finding + .finding {
+        border-top: 1px solid #ebf0ec;
+      }
+      .finding {
+        min-height: 70px;
+        padding-block: 15px;
+      }
+      .finding:hover {
+        background: #fafcfb;
+      }
+      .finding div {
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
+      .severity {
+        font-weight: 550;
+        font-size: 12px;
+        display: inline-flex;
+        gap: 5px;
+        align-items: center;
+        border-radius: 6px;
+        padding: 4px 9px;
+        justify-self: start;
+      }
+      .error {
+        color: var(--error);
+        background: #fff0ec;
+      }
+      .warning {
+        color: var(--warn);
+        background: #fff5db;
+      }
+      .mono {
+        font: 13px/1.45 var(--num);
+        color: #304740;
+      }
+      .code {
+        font-size: 13px;
+        font-weight: 620;
+      }
+      .value {
+        font-size: 12px;
+        color: var(--sub);
+        max-width: 100%;
+        display: block;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        overflow: hidden;
+        direction: ltr;
+        text-align: left;
+      }
+      .explain {
+        color: #364d46;
+        font-size: 13px;
+        line-height: 1.65;
+      }
+      .related {
+        color: var(--accent);
+        font-weight: 600;
+      }
+      .bottom {
+        padding: 15px 22px;
+        border-top: 1px solid var(--muted);
+        font-size: 13px;
+        color: var(--sub);
+      }
+      .bottom button {
+        font-size: 13px;
+        min-height: 31px;
+        padding: 4px 10px;
+      }
+      .empty {
+        padding: 46px 20px;
+        text-align: center;
+      }
+      .empty p {
+        color: var(--sub);
+        margin-top: 7px;
+      }
+      .empty h3 {
+        font-size: 18px;
+        color: var(--accent);
+      }
+      footer {
+        padding: 21px 0 34px;
+        color: var(--sub);
+        font-size: 12px;
+        flex-wrap: wrap;
+      }
+      #warning {
+        padding: 13px 15px;
+        border: 1px solid #efb9a9;
+        background: #fff0eb;
+        color: var(--error);
+        border-radius: 10px;
+        margin-bottom: 15px;
+      }
+      dialog {
+        width: min(520px, 92vw);
+        background: white;
+        border: none;
+        color: var(--ink);
+        padding: 25px;
+        border-radius: 16px;
+        box-shadow: 0 12px 55px #0a3f3526;
+      }
+      dialog::backdrop {
+        background: #08241f77;
+      }
+      dialog p {
+        margin: 12px 0;
+        color: var(--sub);
+        font-size: 14px;
+      }
+      dialog .btns {
+        margin-top: 22px;
+      }
+      #drop {
+        pointer-events: none;
+        position: fixed;
+        inset: 14px;
+        display: grid;
+        place-items: center;
+        border: 3px dashed #278b75;
+        border-radius: 18px;
+        background: #e8f9eeee;
+        z-index: 5;
+        font-size: 23px;
+        font-weight: 650;
+      }
+      #announce {
+        position: fixed;
+        bottom: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        color: white;
+        background: #123d33;
+        padding: 10px 20px;
+        border-radius: 9px;
+        max-width: 90vw;
+        z-index: 8;
+        white-space: nowrap;
+      }
+      #announce:empty {
+        display: none;
+      }
+      @media (max-width: 930px) {
+        .wrap {
+          width: calc(100% - 48px);
+        }
+        .tile {
+          padding: 19px;
+        }
+        .tablehead,
+        .finding {
+          grid-template-columns: 87px 71px minmax(95px, 1fr) minmax(100px, 1fr) minmax(180px, 2.2fr);
+          padding-inline: 16px;
+        }
+        .ring {
+          width: 40px;
+        }
+        .heading p {
+          font-size: 13px;
+        }
+        .heading .btns {
+          justify-content: flex-end;
+        }
+        .heading button {
+          padding: 6px 11px;
+        }
+        .tile .hero {
+          font-size: 27px;
+        }
+      }
+      @media (max-width: 725px) {
+        .wrap {
+          width: calc(100% - 30px);
+        }
+        .bar {
+          min-height: 58px;
+        }
+        .brand {
+          font-size: 20px;
+        }
+        .secure {
+          font-size: 11px;
+        }
+        .secure svg {
+          width: 15px;
+        }
+        .heading {
+          display: block;
+          padding: 18px 0 16px;
+        }
+        .heading h1 {
+          font-size: 24px;
+        }
+        .heading .btns {
+          margin-top: 13px;
+          justify-content: flex-start;
+        }
+        .dash {
+          grid-template-columns: 1fr 1fr;
+        }
+        .file {
+          grid-column: 1/-1;
+          gap: 6px;
+        }
+        .tile {
+          padding: 16px;
+          gap: 6px;
+        }
+        .tile:nth-child(2) {
+          border-left: none;
+        }
+        .tile .hero {
+          font-size: 24px;
+        }
+        .ring {
+          display: none;
+        }
+        .caption {
+          gap: 9px;
+          font-size: 12px;
+        }
+        .sub {
+          font-size: 12px;
+        }
+        .tip {
+          padding: 9px 1px 13px;
+        }
+        .panelTop {
+          padding: 15px;
+        }
+        .panelTop .btns {
+          gap: 5px;
+        }
+        .panelTop button {
+          font-size: 12px;
+          padding: 6px 10px;
+          min-height: 34px;
+        }
+        .toolbar {
+          gap: 10px;
+        }
+        .filters {
+          width: 100%;
+        }
+        .filters button {
+          flex: 1;
+          padding-inline: 4px;
+          min-width: 0;
+        }
+        .search {
+          max-width: none;
+        }
+        .tablehead {
+          display: none;
+        }
+        .finding {
+          grid-template-columns: 78px 1fr 1.4fr;
+          gap: 7px 10px;
+          border-top: 1px solid var(--muted);
+          padding: 14px 16px;
+        }
+        .explain {
+          grid-column: 1/-1;
+        }
+        .finding .what {
+          grid-column: 1/-1;
+          display: flex;
+          align-items: baseline;
+          gap: 10px;
+        }
+        .value {
+          flex: 1;
+          min-width: 0;
+        }
+        .bottom {
+          padding: 13px;
+          flex-wrap: wrap;
+        }
+        .bottom .btns {
+          gap: 5px;
+        }
+        .row {
+          gap: 6px;
+        }
+        h2 {
+          font-size: 16px;
+        }
+        footer {
+          gap: 5px;
+          padding-top: 15px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <div class="brand">
+          <svg viewBox="0 0 36 36" fill="none" aria-hidden="true">
+            <rect x="1" y="1" width="34" height="34" rx="10" fill="#08634e" />
+            <path
+              d="M9 11h18M9 17h10M9 23h5"
+              stroke="white"
+              stroke-width="2.5"
+              stroke-linecap="round"
+            />
+            <path
+              d="m18 23 3.2 3.4 6.7-8"
+              stroke="#c0ef89"
+              stroke-width="3"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            /></svg
+          >ShelfCheck
+        </div>
+        <span class="secure"
+          ><svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.75"
+            aria-hidden="true"
+          >
+            <rect x="5" y="10" width="14" height="11" rx="3" />
+            <path d="M8 10V7a4 4 0 0 1 8 0v3" /></svg
+          >本机处理 · 不上传文件</span
+        >
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="heading">
+        <div>
+          <h1>商品目录体检</h1>
+          <p>检查重复货号、错误价格和图片问题，定位到原始表格的具体行。</p>
+        </div>
+        <div class="btns">
+          <button id="sample" class="text">查看示例</button><button id="about">导入说明</button
+          ><button id="open" class="fill">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.9"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5" /></svg
+            >导入 CSV</button
+          ><input
+            hidden
+            id="picker"
+            type="file"
+            accept=".csv,.tsv,text/csv,text/tab-separated-values"
+          />
+        </div>
+      </div>
+      <p role="alert" id="warning" hidden></p>
+      <section class="dash" aria-label="检查概览">
+        <div class="tile file">
+          <div class="file-name">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              aria-hidden="true"
+            >
+              <path d="M5 3h9l5 5v13H5zM14 3v5h5M8 12h8m-8 4h8" /></svg
+            ><b id="file"></b><span class="tag" id="type"></span>
+          </div>
+          <div id="summary"></div>
+          <div id="fileInfo" class="sub"></div>
+        </div>
+        <div class="tile">
+          <div class="sub">未发现问题的记录</div>
+          <div class="statline">
+            <div class="hero" id="good"></div>
+            <div class="ring" id="ring"></div>
+          </div>
+          <div class="sub" id="affected"></div>
+        </div>
+        <div class="tile">
+          <div class="sub">需要核对的问题</div>
+          <div class="hero" id="count"></div>
+          <div class="progress" aria-hidden="true">
+            <i id="errbar" class="error-bar"></i><i id="warnbar" class="warn-bar"></i
+            ><i id="cleanbar" class="good-bar"></i>
+          </div>
+          <div class="caption">
+            <span class="dot" style="--color: #d66347" id="errors"></span
+            ><span class="dot" style="--color: #e7ae42" id="warnings"></span>
+          </div>
+        </div>
+      </section>
+      <div class="tip" id="cols"></div>
+      <section class="panel" aria-label="问题明细">
+        <div class="panelTop">
+          <div class="row">
+            <h2>问题明细</h2>
+            <div class="btns">
+              <button id="json">导出 JSON</button><button id="csv">导出问题 CSV</button>
+            </div>
+          </div>
+          <div class="toolbar">
+            <div class="filters" role="group" aria-label="问题级别">
+              <button data-kind="all" aria-pressed="true">全部</button
+              ><button data-kind="error" aria-pressed="false">错误</button
+              ><button data-kind="warning" aria-pressed="false">提醒</button>
+            </div>
+            <label class="search"
+              ><svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.9"
+                aria-hidden="true"
+              >
+                <circle cx="10.5" cy="10.5" r="6.8" />
+                <path d="m16 16 5 5" stroke-linecap="round" /></svg
+              ><input id="query" type="search" aria-label="搜索问题" placeholder="搜索 SKU、行号或字段"
+            /></label>
+          </div>
+        </div>
+        <div class="tablehead" aria-hidden="true">
+          <span>级别</span><span>原始行</span><span>商品 / SKU</span><span>字段与问题值</span
+          ><span>修正建议</span>
+        </div>
+        <div id="issues" role="list"></div>
+        <div class="empty" id="empty" hidden>
+          <h3 id="emptyTitle"></h3>
+          <p id="emptyNote"></p>
+        </div>
+        <div class="row bottom">
+          <div id="result" role="status"></div>
+          <div class="btns">
+            <button id="prev">上一页</button><span id="page"></span><button id="next">下一页</button>
+          </div>
+        </div>
+      </section>
+      <footer>
+        <span>仅检查文件内容，不访问外部链接。报告包含问题值，分享前请检查。</span
+        ><button class="text" id="template">下载无错误示例</button>
+      </footer>
+    </main>
+    <dialog id="instructions">
+      <div class="row">
+        <h2>准备商品表</h2>
+        <button id="close">关闭</button>
+      </div>
+      <p>
+        把文件拖到窗口，或点「导入 CSV」。支持 UTF-8 编码的 CSV、分号分隔文件和 TSV，最多 5 MiB、25,000
+        条记录。
+      </p>
+      <p>
+        至少需要 Title 或商品名称列。可选：URL handle、SKU、Price、Compare-at price、Product image
+        URL、Image alt text。也支持常用旧版英文表头及中文别名。
+      </p>
+      <p>
+        同一商品的变体使用相同标识。首次出现需有标题，只有图片的续行不要求填写 SKU
+        与售价。按原文件行号查找，带换行的单元格按起始行显示。
+      </p>
+      <p>
+        这是上架前的辅助检查，不会修改原表。报告导出全部已记录的问题，不受筛选条件影响。刷新或关闭页面即清除本次导入。
+      </p>
+      <div class="btns">
+        <button id="sampleFile">下载练习表</button
+        ><button id="cleanFile" class="fill">下载无错误示例</button>
+      </div>
+    </dialog>
+    <div id="announce" role="status"></div>
+    <div id="drop" hidden>松开以检查商品表</div>
+    <script>
+      
+'use strict';
+// Same pure module for the offline UI and the CLI. No fetches or persistence.
+const ShelfCheck = (() => {
+  const MAX_BYTES = 5 * 1024 * 1024;
+  const aliases = {
+    title: [
+      'Title',
+      'Product title',
+      'Product name',
+      '商品名',
+      '商品名称',
+      '标题',
+      '商品标题',
+      '产品名称',
+    ],
+    handle: ['URL handle', 'Handle', 'Slug', '商品链接标识', '网址标识', '商品标识'],
+    sku: ['SKU', 'Variant SKU', '商品编码', '货号', '款号'],
+    price: ['Price', 'Variant Price', '售价', '价格', '商品价格'],
+    compare: ['Compare-at price', 'Compare at price', 'Variant Compare At Price', '原价', '划线价'],
+    image: ['Product image URL', 'Image Src', 'Image URL', '主图链接', '图片链接', '图片地址'],
+    alt: ['Image alt text', 'Image Alt', 'Alt', '图片描述', '替代文本', '图片替代文本'],
+    option: ['Option1 value', 'Option1 Value', '规格值', '规格'],
+  };
+  const norm = (x) => x.normalize('NFKC').trim().toLowerCase();
+  const headerKey = (x) => norm(x).replace(/[\s_-]+/g, ' ');
+  const headerMap = new Map(
+    Object.entries(aliases).flatMap(([name, keys]) => keys.map((k) => [headerKey(k), name])),
+  );
+  const names = {
+    title: '标题',
+    handle: '商品标识',
+    sku: 'SKU',
+    price: '售价',
+    compare: '划线价',
+    image: '图片地址',
+    alt: '图片描述',
+    option: '规格',
+  };
+  const help = {
+    columns: '字段数量与表头不同。检查本行的分隔符及引号，含逗号的值必须用双引号包围。',
+    title: '首条商品记录没有标题。填入名称，或给变体提供已出现过的商品标识。',
+    handle: '商品标识为空，无法可靠地把变体归到同一个商品。',
+    slug: '标识里混有空格、斜杠或网址参数。请确认这里填的是路径片段。',
+    conflict: '相同标识出现了不同的商品标题。确认是同款变体还是重用了标识。',
+    duplicate: 'SKU 在另一条记录中出现。核实是否为不同规格误用了同一个编码。',
+    missing_sku: '商品行缺少 SKU。若需要同步库存，请指定唯一的商品编码。',
+    missing_price: '没有填写售价。请确认是否真要留空，不要让默认价格意外生效。',
+    price: '请填写非负数值，使用小数点，不含币种、空格或千位分隔符。',
+    compare: '划线价没有高于实际售价。请检查是否将两列填反，或移除无效的划线价。',
+    url: '需要完整的 HTTP 或 HTTPS 图片网址，且不应包含登录信息。这里只查格式，不访问图片。',
+    http: '图片链接仍使用 HTTP。确认源站支持 HTTPS 后再替换。',
+    image: '这个商品的所有行都缺少图片链接。确认是否需要补主图。',
+    alt: '图片缺少替代文本。用简短的语句说明主体、颜色和款式。',
+    formula: '该字段可能被表格软件当成公式。确认内容，并将对应列设置为纯文本。',
+  };
+  function guess(text) {
+    const count = new Map([
+      [',', 0],
+      ['\t', 0],
+      [';', 0],
+    ]);
+    let quote = false,
+      has = false;
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (c === '"') {
+        if (quote && text[i + 1] === '"') {
+          i++;
+          continue;
+        }
+        quote = !quote;
+      } else if (!quote && count.has(c)) count.set(c, count.get(c) + 1);
+      else if (!quote && (c === '\r' || c === '\n')) {
+        if (has) break;
+      }
+      if (!/\s/.test(c)) has = true;
+    }
+    return [...count].sort((a, b) => b[1] - a[1])[0][0];
+  }
+  function parse(input, split = 'auto') {
+    if (typeof input !== 'string' || new TextEncoder().encode(input).byteLength > MAX_BYTES)
+      throw Error('文件上限为 5 MiB。');
+    if (input.includes('\0')) throw Error('检测到二进制内容。请另存为 UTF-8 CSV。');
+    const text = input.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
+    const sep = split === 'auto' ? guess(text) : split;
+    if (![',', ';', '\t'].includes(sep)) throw Error('请选择逗号、分号或制表符。');
+    const rows = [];
+    let row = [],
+      field = '',
+      line = 1,
+      start = 1,
+      quoted = false,
+      closed = false,
+      cells = 0;
+    function pushField() {
+      if (row.length >= 256 || ++cells > 500000)
+        throw Error('文件超过 256 列或 500,000 个单元格，请先拆分。');
+      row.push(field);
+      field = '';
+      closed = false;
+    }
+    function pushRow() {
+      pushField();
+      if (row.length !== 1 || row[0].trim() !== '') rows.push({ line: start, cells: row });
+      if (rows.length > 25001) throw Error('最多检查 25,000 条商品记录。');
+      row = [];
+      start = line + 1;
+    }
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (quoted) {
+        if (ch === '"') {
+          if (text[i + 1] === '"') {
+            field += '"';
+            i++;
+          } else {
+            quoted = false;
+            closed = true;
+          }
+        } else {
+          field += ch;
+          if (ch === '\n') line++;
+        }
+      } else if (ch === sep) pushField();
+      else if (ch === '\n') {
+        pushRow();
+        line++;
+      } else if (closed) throw Error('第 ' + line + ' 行：右引号后有多余字符。');
+      else if (ch === '"') {
+        if (field) throw Error('第 ' + line + ' 行：双引号需要放在字段开头。');
+        quoted = true;
+      } else field += ch;
+      if (field.length > 65536) throw Error('第 ' + line + ' 行的单元格超过 65,536 个字符单元。');
+    }
+    if (quoted) throw Error('第 ' + start + ' 行开始的引号没有闭合。');
+    if (row.length || field || closed) pushRow();
+    if (rows.length < 2) throw Error('需要表头和至少一条商品记录。');
+    return { rows, separator: sep };
+  }
+  function amount(s) {
+    if (!/^\d{1,14}(?:\.\d{1,4})?$/.test(s)) return null;
+    const [int, decimal = ''] = s.split('.');
+    return BigInt(int + decimal.padEnd(4, '0'));
+  }
+  const dangerous = (s) => /^[\u0000-\u0020]*[=+\-@\t\r]/.test(s);
+  const short = (v) => Array.from(v).slice(0, 112).join('');
+  function audit(input, split = 'auto') {
+    const { rows, separator } = parse(input, split);
+    const [header, ...records] = rows;
+    const cols = Object.create(null);
+    header.cells.forEach((word, i) => {
+      const k = headerMap.get(headerKey(word));
+      if (!k) return;
+      if (k in cols) throw Error('发现两列对应「' + names[k] + '」，请保留一列后再检查。');
+      cols[k] = i;
+    });
+    if (!('title' in cols)) throw Error('找不到商品标题列。请使用 Title、商品名称或标题。');
+    const problems = { error: [], warning: [] },
+      skus = new Map(),
+      groups = new Map(),
+      badRows = new Set();
+    let err = 0,
+      warn = 0;
+    function add(row, level, code, column, value = '', relatedLine = null) {
+      if (column === 'image' && value)
+        value = value.replace(/^(https?:\/\/)[^/]*@/i, '$1[redacted]@').split(/[?#]/)[0];
+      if (level === 'error') err++;
+      else warn++;
+      badRows.add(row.line);
+      if (problems[level].length >= 6000) return;
+      problems[level].push({
+        line: row.line,
+        level,
+        code,
+        field: column ? names[column] : '整行',
+        item: short(row.item),
+        value: short(value),
+        relatedLine,
+        message: help[code],
+      });
+    }
+    for (const row of records) {
+      const value = (k) => (row.cells[cols[k]] || '').trim();
+      const t = value('title'),
+        h = value('handle'),
+        sku = value('sku'),
+        img = value('image');
+      row.item = sku || t || h || '未命名';
+      if (row.cells.length !== header.cells.length) {
+        add(row, 'error', 'columns', '', row.cells.length + ' / ' + header.cells.length);
+        continue;
+      }
+      const key = h ? 'id:' + norm(h) : 'line:' + row.line;
+      let group = groups.get(key);
+      if (!group) {
+        group = { first: row, title: t, hasImage: false };
+        groups.set(key, group);
+        if (!t) add(row, 'error', 'title', 'title');
+      } else if (t && group.title && norm(t) !== norm(group.title)) {
+        add(row, 'error', 'conflict', 'title', t, group.first.line);
+      }
+      group.hasImage ||= Boolean(img);
+      if ('handle' in cols && !h) add(row, 'warning', 'handle', 'handle');
+      if (h && /[\s/?#\\]/.test(h)) add(row, 'warning', 'slug', 'handle', h);
+      const imageOnly = img && !t && !sku && !value('price') && !value('option') && group.first !== row;
+      for (const k of ['sku', 'title', 'handle', 'alt']) {
+        if (dangerous(value(k))) add(row, 'warning', 'formula', k, value(k));
+      }
+      if (sku) {
+        const id = norm(sku);
+        if (skus.has(id)) add(row, 'error', 'duplicate', 'sku', sku, skus.get(id));
+        else skus.set(id, row.line);
+      } else if (!imageOnly && 'sku' in cols) add(row, 'warning', 'missing_sku', 'sku');
+      const raw = value('price'),
+        was = value('compare');
+      const actual = amount(raw),
+        before = amount(was);
+      if (!raw && 'price' in cols && !imageOnly) add(row, 'warning', 'missing_price', 'price');
+      if (raw && actual === null) add(row, 'error', 'price', 'price', raw);
+      if (was && before === null) add(row, 'error', 'price', 'compare', was);
+      if (before !== null && actual !== null && before <= actual)
+        add(row, 'warning', 'compare', 'compare', was);
+      if (img) {
+        try {
+          if (!/^https?:\/\/[^/\s]+/i.test(img) || /\s/.test(img)) throw Error();
+          const url = new URL(img);
+          if (!url.hostname || url.username || url.password) throw Error();
+          if (url.protocol === 'http:') add(row, 'warning', 'http', 'image', img);
+        } catch {
+          add(row, 'error', 'url', 'image', img);
+        }
+        if (!value('alt')) add(row, 'warning', 'alt', 'alt');
+      }
+    }
+    if ('image' in cols)
+      for (const g of groups.values()) if (!g.hasImage) add(g.first, 'warning', 'image', 'image');
+    // Keep actionable errors ahead of earlier warnings when a file is large.
+    const issues = problems.error.concat(problems.warning).slice(0, 6000);
+    issues.sort((a, b) => (a.level === b.level ? a.line - b.line : a.level === 'error' ? -1 : 1));
+    return {
+      version: 1,
+      rows: records.length,
+      products: groups.size,
+      uniqueSkus: skus.size,
+      affectedRows: badRows.size,
+      errors: err,
+      warnings: warn,
+      columns: Object.keys(cols).map((k) => names[k]),
+      separator: separator === '\t' ? 'TAB' : separator,
+      omitted: err + warn - issues.length,
+      issues,
+    };
+  }
+  function csv(issues) {
+    const escape = (s) => {
+      const t = String(s ?? '').replace(/[\r\n]+/g, ' ');
+      return '"' + (dangerous(t) ? "'" : '') + t.replace(/"/g, '""') + '"';
+    };
+    const rows = [
+      ['原始行', '严重程度', '检查项', '商品或SKU', '字段', '问题值', '关联行', '修正建议'],
+      ...issues.map((i) => [
+        i.line,
+        i.level,
+        i.code,
+        i.item,
+        i.field,
+        i.value,
+        i.relatedLine,
+        i.message,
+      ]),
+    ];
+    return '\uFEFF' + rows.map((r) => r.map(escape).join(',')).join('\r\n') + '\r\n';
+  }
+  return { audit, parse, csv, MAX_BYTES };
+})();
+if (typeof module !== 'undefined' && module.exports) module.exports = ShelfCheck;
+
+    </script>
+    <script>
+      'use strict';
+      const samples = {"demo":"URL handle,Title,SKU,Price,Compare-at price,Product image URL,Image alt text\nriver-glaze,青瓷圆耳饰,RC-01,68.00,98.00,https://example.org/river-a.jpg,青瓷耳饰正面\nriver-glaze,,RC-02,72.00,98.00,https://example.org/river-b.jpg,青瓷耳饰侧面\norchid,兰花银簪,OR-08,128,168,https://example.org/orchid.jpg,\ncloud,云纹手链,rc-02,99,89,https://example.org/cloud.jpg,银色云纹手链\nmoon,月白发夹,MN-01,￥59,,https://example.org/moon.jpg,月白发夹\namber,琥珀胸针,AM-02,138.00,,images/amber.jpg,琥珀胸针\npine,松石项链,PN-09,179.00,239.00,https://example.org/pine.jpg,松石吊坠\nsilk,宋锦耳坠,,66.00,,https://example.org/silk.jpg,宋锦耳坠\ndawn,晨露手绳,DW-05,42.00,48.00,https://example.org/dawn.jpg,红色手绳\ndawn,,,,,https://example.org/dawn-side.jpg,编绳细节\n","clean":"商品标识,商品名称,货号,售价,划线价,主图链接,图片描述\ntea,月白茶盏,TEA-01,68.00,88.00,https://example.org/cup.jpg,月白茶盏正面\ntea,,TEA-02,78.00,98.00,https://example.org/cup-2.jpg,月白茶盏套装\ntray,竹茶盘,TR-01,119.00,,https://example.org/tray.jpg,竹茶盘俯视图\n"};
+      const $ = (id) => document.getElementById(id);
+      let active,
+        kind = 'all',
+        page = 0,
+        number = 0,
+        timer;
+      const filters = [...document.querySelectorAll('[data-kind]')],
+        perPage = 30;
+      function msg(t) {
+        clearTimeout(timer);
+        $('announce').textContent = t;
+        timer = setTimeout(() => ($('announce').textContent = ''), 2900);
+      }
+      function add(root, tag, cls, text) {
+        const e = document.createElement(tag);
+        e.className = cls;
+        e.textContent = text;
+        root.append(e);
+        return e;
+      }
+      function render() {
+        const q = $('query').value.trim().toLowerCase();
+        const found = active.issues.filter(
+          (i) =>
+            (kind === 'all' || i.level === kind) &&
+            (!q ||
+              [i.line, i.item, i.value, i.field, i.code, i.message]
+                .join(' ')
+                .toLowerCase()
+                .includes(q)),
+        );
+        for (const b of filters) b.setAttribute('aria-pressed', String(b.dataset.kind === kind));
+        const max = Math.max(1, Math.ceil(found.length / perPage));
+        page = Math.max(0, Math.min(page, max - 1));
+        $('issues').replaceChildren();
+        for (const i of found.slice(page * perPage, (page + 1) * perPage)) {
+          const row = add($('issues'), 'div', 'finding', '');
+          row.setAttribute('role', 'listitem');
+          add(row, 'span', 'severity ' + i.level, i.level === 'error' ? '错误' : '提醒');
+          add(row, 'div', 'mono', '第 ' + i.line + ' 行');
+          add(row, 'div', 'mono', i.item);
+          const what = add(row, 'div', 'what', '');
+          add(what, 'span', 'code', i.field);
+          const cell = add(what, 'span', 'value', i.value || '未填写');
+          cell.title = cell.textContent;
+          const desc = add(row, 'div', 'explain', i.message);
+          if (i.relatedLine) add(desc, 'span', 'related', ' 参照第 ' + i.relatedLine + ' 行。');
+        }
+        $('empty').hidden = found.length > 0;
+        $('emptyTitle').textContent = active.issues.length ? '没有匹配的问题' : '本次检查未发现问题';
+        $('emptyNote').textContent = active.issues.length
+          ? '尝试更换筛选条件或清空搜索。'
+          : '请再核实未包含在此文件中的商品信息。';
+        $('result').textContent =
+          '显示 ' +
+          found.length +
+          ' 项' +
+          (active.omitted ? ' · 另有 ' + active.omitted + ' 项超出明细上限，请拆分文件' : '');
+        $('prev').disabled = page === 0;
+        $('next').disabled = page + 1 >= max;
+        $('page').textContent = page + 1 + ' / ' + max;
+      }
+      function show(data, name, isSample = false) {
+        const r = ShelfCheck.audit(data);
+        clearTimeout(timer);
+        $('announce').textContent = '';
+        active = r;
+        page = 0;
+        kind = 'all';
+        $('query').value = '';
+        $('file').textContent = name;
+        $('file').title = name;
+        $('type').textContent = isSample ? '示例数据' : '本地文件';
+        $('summary').textContent = r.products + ' 个商品 · ' + r.rows + ' 条记录';
+        $('fileInfo').textContent = r.uniqueSkus + ' 个唯一 SKU · 识别 ' + r.columns.length + ' 列';
+        const healthy = r.rows - r.affectedRows,
+          pct = Math.round((100 * healthy) / r.rows);
+        $('good').textContent = healthy;
+        add($('good'), 'span', '', ' / ' + r.rows);
+        $('ring').style.setProperty('--part', pct + '%');
+        $('affected').textContent = '需检查 ' + r.affectedRows + ' 行';
+        const all = r.errors + r.warnings;
+        $('count').textContent = all;
+        add($('count'), 'span', '', ' 项');
+        $('errors').textContent = r.errors + ' 错误';
+        $('warnings').textContent = r.warnings + ' 提醒';
+        $('errbar').style.flex = String(r.errors);
+        $('warnbar').style.flex = String(r.warnings);
+        $('cleanbar').style.flex = String(all ? 0 : 1);
+        $('cols').textContent = '已检查：' + r.columns.join('、') + '。仅检查已识别的列。';
+        for (const b of filters) {
+          b.textContent = {
+            all: '全部 ' + all,
+            error: '错误 ' + r.errors,
+            warning: '提醒 ' + r.warnings,
+          }[b.dataset.kind];
+        }
+        $('warning').hidden = true;
+        render();
+      }
+      async function inspect(files) {
+        const ticket = ++number;
+        clearTimeout(timer);
+        $('announce').textContent = '';
+        try {
+          if (files.length !== 1) throw Error('每次请导入一个文件。');
+          const f = files[0];
+          if (f.size > ShelfCheck.MAX_BYTES) throw Error('文件大于 5 MiB。');
+          const bytes = await f.arrayBuffer();
+          if (ticket !== number) return;
+          let text;
+          try {
+            text = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+          } catch {
+            throw Error('请将文件另存为 UTF-8 CSV。');
+          }
+          show(text, f.name);
+          msg('检查完成');
+        } catch (e) {
+          if (ticket !== number) return;
+          $('warning').textContent = '导入失败：' + e.message + ' 仍显示上一次的检查结果。';
+          $('warning').hidden = false;
+        }
+      }
+      function save(name, data, type) {
+        const url = URL.createObjectURL(new Blob([data], { type }));
+        const a = document.createElement('a');
+        a.download = name;
+        a.href = url;
+        document.body.append(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 30000);
+      }
+      $('about').onclick = () => $('instructions').showModal();
+      $('close').onclick = () => $('instructions').close();
+      $('json').onclick = () =>
+        save(
+          'shelfcheck-report.json',
+          JSON.stringify(active, null, 2) + '\n',
+          'application/json;charset=utf-8',
+        );
+      $('csv').onclick = () =>
+        save('shelfcheck-issues.csv', ShelfCheck.csv(active.issues), 'text/csv;charset=utf-8');
+      $('template').onclick = $('cleanFile').onclick = () =>
+        save('clean.csv', '\uFEFF' + samples.clean, 'text/csv;charset=utf-8');
+      $('sampleFile').onclick = () =>
+        save('products.csv', '\uFEFF' + samples.demo, 'text/csv;charset=utf-8');
+      $('sample').onclick = () => {
+        number++;
+        show(samples.demo, 'products.csv', true);
+      };
+      $('open').onclick = () => $('picker').click();
+      $('picker').onchange = (e) => {
+        const files = [...e.target.files];
+        e.target.value = '';
+        if (files.length) inspect(files);
+      };
+      $('query').oninput = () => {
+        page = 0;
+        render();
+      };
+      for (const b of filters)
+        b.onclick = () => {
+          kind = b.dataset.kind;
+          page = 0;
+          render();
+        };
+      function go(step) {
+        page += step;
+        render();
+        document.querySelector('.panel').scrollIntoView({ block: 'start' });
+      }
+      $('prev').onclick = () => go(-1);
+      $('next').onclick = () => go(1);
+      window.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        if (e.dataTransfer.types.includes('Files')) $('drop').hidden = false;
+      });
+      window.addEventListener('dragleave', (e) => {
+        if (!e.relatedTarget) $('drop').hidden = true;
+      });
+      window.addEventListener('drop', (e) => {
+        e.preventDefault();
+        $('drop').hidden = true;
+        if (e.dataTransfer.files.length) inspect([...e.dataTransfer.files]);
+      });
+      show(samples.demo, 'products.csv', true);
+    </script>
+  </body>
+</html>

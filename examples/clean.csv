@@ -1,0 +1,4 @@
+商品标识,商品名称,货号,售价,划线价,主图链接,图片描述
+tea,月白茶盏,TEA-01,68.00,88.00,https://example.org/cup.jpg,月白茶盏正面
+tea,,TEA-02,78.00,98.00,https://example.org/cup-2.jpg,月白茶盏套装
+tray,竹茶盘,TR-01,119.00,,https://example.org/tray.jpg,竹茶盘俯视图
