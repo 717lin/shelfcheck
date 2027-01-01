@@ -990,7 +990,7 @@ const ShelfCheck = (() => {
   }
   const dangerous = (s) => /^[\u0000-\u0020]*[=+\-@\t\r]/.test(s);
   const short = (v) => Array.from(v).slice(0, 112).join('');
-  function audit(input, split = 'auto') {
+  function analyze(input, split, collect) {
     const { rows, separator } = parse(input, split);
     const [header, ...records] = rows;
     const cols = Object.create(null);
@@ -1039,7 +1039,16 @@ const ShelfCheck = (() => {
       const key = h ? 'id:' + norm(h) : 'line:' + row.line;
       let group = groups.get(key);
       if (!group) {
-        group = { first: row, title: t, hasImage: false };
+        group = {
+          first: row,
+          title: t,
+          hasImage: false,
+          variants: 0,
+          unpriced: false,
+          min: null,
+          max: null,
+          display: '',
+        };
         groups.set(key, group);
         if (!t) add(row, 'error', 'title', 'title');
       } else if (t && group.title && norm(t) !== norm(group.title)) {
@@ -1061,6 +1070,17 @@ const ShelfCheck = (() => {
         was = value('compare');
       const actual = amount(raw),
         before = amount(was);
+      if (collect && !imageOnly) {
+        group.variants++;
+        if (actual === null) group.unpriced = true;
+        else {
+          if (group.min === null || actual < group.min) {
+            group.min = actual;
+            group.display = raw;
+          }
+          if (group.max === null || actual > group.max) group.max = actual;
+        }
+      }
       if (!raw && 'price' in cols && !imageOnly) add(row, 'warning', 'missing_price', 'price');
       if (raw && actual === null) add(row, 'error', 'price', 'price', raw);
       if (was && before === null) add(row, 'error', 'price', 'compare', was);
@@ -1083,6 +1103,28 @@ const ShelfCheck = (() => {
     // Keep actionable errors ahead of earlier warnings when a file is large.
     const issues = problems.error.concat(problems.warning).slice(0, 6000);
     issues.sort((a, b) => (a.level === b.level ? a.line - b.line : a.level === 'error' ? -1 : 1));
+    // Selection mode is intentionally separate from the report: never export SKU,
+    // supplier columns, original image URLs or other metadata into a web page.
+    if (collect) {
+      if (err) {
+        const first = issues[0];
+        throw Error(
+          'CSV 有 ' +
+            err +
+            ' 个错误，请先用 ShelfCheck 修正。第 ' +
+            first.line +
+            ' 行：' +
+            first.message,
+        );
+      }
+      const choices = Array.from(groups.values(), (g) => ({
+        title: g.title,
+        line: g.first.line,
+        variants: g.variants,
+        price: g.unpriced || g.min === null ? '' : g.display + (g.min !== g.max ? ' 起' : ''),
+      }));
+      return { choices, warnings: warn };
+    }
     return {
       version: 1,
       rows: records.length,
@@ -1097,6 +1139,8 @@ const ShelfCheck = (() => {
       issues,
     };
   }
+  const audit = (input, split = 'auto') => analyze(input, split, false);
+  const catalog = (input, split = 'auto') => analyze(input, split, true);
   function csv(issues) {
     const escape = (s) => {
       const t = String(s ?? '').replace(/[\r\n]+/g, ' ');
@@ -1117,7 +1161,7 @@ const ShelfCheck = (() => {
     ];
     return '\uFEFF' + rows.map((r) => r.map(escape).join(',')).join('\r\n') + '\r\n';
   }
-  return { audit, parse, csv, MAX_BYTES };
+  return { audit, catalog, parse, csv, MAX_BYTES };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = ShelfCheck;
 

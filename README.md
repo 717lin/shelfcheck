@@ -4,6 +4,16 @@
 
 **[下载 ZIP](https://github.com/717lin/shelfcheck/archive/refs/heads/main.zip)** → 解压 → 双击 `index.html`。页面开箱即用，不用启服务器。把商品表拖进去，点「错误」或「提醒」，搜索 SKU，按原始行号回表修正。不会直接改写商品数据。
 
+## 检查完了，直接做一页选品
+
+同一份 ZIP 还包含 [**PageWeave · 商品展示页编辑器**](pageweave/)。不需要后端，不会抓取图片。
+
+1. 双击 `pageweave/index.html`，点「从 CSV 选品」。
+2. 打开 [examples/clean.csv](examples/clean.csv)，选择币种 ¥。两种茶盏规格合并为「月白茶盏 · ¥ 68.00 起」，另有「竹茶盘 · ¥ 119.00」。
+3. 替换图片、选择配色、检查手机布局。保存 JSON 草稿继续改，或导出不依赖任何脚本的单文件网页。
+
+[![独立站选品与预览示意](pageweave/docs/preview.svg)](pageweave/)
+
 ## 试一次有问题的上架清单
 
 内置 [练习表](examples/products.csv) 包括 8 个商品、10 条记录、3 个错误和 3 个提醒。切换筛选，输入 `RC-02`，会看到第 5 行的货号和第 3 行重复。
@@ -53,10 +63,11 @@ node cli.cjs examples/clean.csv --strict --delimiter comma
 ## 本地开发
 
 ```sh
-node --test tests/core.test.cjs
+node --test tests/core.test.cjs pageweave/tests/model.test.cjs
 node build.cjs --check
+node pageweave/build.cjs --check
 ```
 
-修改 [检查逻辑](src/core.cjs)、[界面](src/screen.html) 或示例后，运行 `node build.cjs` 重新生成单文件页面，再运行 `--check` 确认与源码一致。
+修改 [检查逻辑](src/core.cjs)、[界面](src/screen.html) 或示例后，运行 `node build.cjs` 重新生成单文件页面，共享的 CSV 引擎发生变更时还需运行 `node pageweave/build.cjs`。再运行上面的 `--check` 确认两份页面都与源码一致。
 
 [MIT](LICENSE) · 示例商品及网址均为虚构。

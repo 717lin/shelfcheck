@@ -5,3 +5,10 @@
 !examples/clean.csv
 !examples/products.csv
 .DS_Store
+!pageweave/examples/studio.json
+*.html
+!/index.html
+!/src/screen.html
+!/pageweave/index.html
+!/pageweave/src/editor.html
+!/pageweave/examples/studio.html

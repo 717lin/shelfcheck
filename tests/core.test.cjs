@@ -142,3 +142,49 @@ test('round-trip: quotes, delimiters, newlines and Unicode in 250 records', () =
   );
   assert.equal(audit(raw).errors, 0);
 });
+
+const { catalog } = require('../src/core.cjs');
+test('catalog picks exactly two products, two variant prices and no private metadata', () => {
+  const list = catalog(read('clean.csv'));
+  assert.deepEqual(list, {
+    choices: [
+      { title: '月白茶盏', line: 2, price: '68.00 起', variants: 2 },
+      { title: '竹茶盘', line: 4, price: '119.00', variants: 1 },
+    ],
+    warnings: 0,
+  });
+  assert.doesNotMatch(JSON.stringify(list), /example\.org|TEA-01|TR-01/);
+  assert.equal('choices' in audit(read('clean.csv')), false);
+});
+test('catalog rejects broken CSV and identifies the first offending line', () => {
+  assert.throws(() => catalog(read('products.csv')), /3 个错误.+第 5 行/);
+  assert.throws(() => catalog('Title,Handle\nA,p\nB,p'), /第 3 行/);
+  assert.throws(() => catalog('Title,Price\nA,-12'), /第 2 行/);
+});
+test('image continuation rows do not count as variants or invalidate a price', () => {
+  const list = catalog(
+    'Title,Handle,Price,Image Src,Alt\nCup,A,0.00,https://example.org/a.jpg,Cup\n,a,,https://example.org/b.jpg,Detail',
+  );
+  assert.deepEqual(list.choices, [{ title: 'Cup', line: 2, variants: 1, price: '0.00' }]);
+});
+test('catalog does not guess the price of an unpriced variant', () => {
+  const list = catalog('Title;Handle;Price\nT;test;199.00\n;test;\nSingle;single;0.00\n;single;0');
+  assert.equal(list.warnings, 1);
+  assert.deepEqual(
+    list.choices.map((p) => p.price),
+    ['', '0.00'],
+  );
+});
+test('catalog preserves exact minimum prices, including large decimals and currencies left unspecified', () => {
+  const list = catalog(
+    'Title\tHandle\tPrice\nTea\tCup\t99999999999999.9999\n\tcup\t99999999999999.9998\nTray\ttray\t119.5',
+  );
+  assert.deepEqual(
+    list.choices.map((p) => p.price),
+    ['99999999999999.9998 起', '119.5'],
+  );
+  assert.deepEqual(
+    catalog('Title\nOne\nTwo').choices.map((p) => p.price),
+    ['', ''],
+  );
+});

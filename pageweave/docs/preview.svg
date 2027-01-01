@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 508" width="1100" height="508" role="img" aria-label="PageWeave example: a selected catalog and a responsive storefront">
+  <title>PageWeave · From a product CSV to a standalone page</title>
+  <defs>
+    <clipPath id="wrap"><rect width="1036" height="444" x="32" y="32" rx="12"/></clipPath>
+    <clipPath id="collection"><rect x="643" y="144" width="353" height="236" rx="3"/></clipPath>
+  </defs>
+  <rect width="1100" height="508" rx="18" fill="#eae9f5"/>
+  <g font-family="Inter,-apple-system,system-ui,'PingFang SC','Microsoft Yahei',sans-serif" fill="#24253b" clip-path="url(#wrap)">
+    <rect width="1036" height="444" x="32" y="32" fill="white"/>
+    <path d="M32 98H1068" stroke="#dedfe9"/>
+    <rect x="55" y="49" width="32" height="32" rx="9" fill="#5347c9"/><path d="M63 56H75Q84 56 80 66Q79 69 75 69H70" stroke="#fff" stroke-width="3.5" fill="none"/><path d="M63 76V63H76" stroke="#82ebd1" stroke-width="3.5" fill="none"/>
+    <text x="100" y="73" font-size="23" font-weight="720" letter-spacing="-.8">PageWeave</text>
+    <text x="566" y="72" font-size="15" fill="#65667e">CSV 选品</text><text x="675" y="72" font-size="15" fill="#65667e">编辑预览</text><text x="784" y="72" font-size="15" fill="#65667e">保存草稿</text>
+    <rect x="889" y="46" width="148" height="39" rx="7" fill="#5347c9"/><text x="963" y="71" text-anchor="middle" font-size="16" font-weight="600" fill="#fff">导出网页 ↓</text>
+    <rect x="292" y="99" width="776" height="377" fill="#f1f1f7"/>
+    <text x="57" y="149" font-size="19" font-weight="640">商品列表</text><text x="207" y="148" font-size="15" fill="#65667e">3 / 6</text>
+    <rect x="55" y="172" width="214" height="66" rx="7" fill="#edeaff" stroke="#5347c9"/>
+    <svg x="65" y="180" width="60" height="50" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="陶瓶插画" viewBox="0 0 400 320" preserveAspectRatio="xMidYMid slice">
+   <defs>
+   <linearGradient id="a0g"><stop stop-color="#657c69"/><stop offset=".28" stop-color="#b2bf9c"/><stop offset=".68" stop-color="#657c69"/><stop offset="1" stop-color="#233f32"/></linearGradient>
+   <linearGradient id="a0l"><stop stop-color="#d19b64"/><stop offset=".3" stop-color="#f6d399"/><stop offset="1" stop-color="#c37547"/></linearGradient>
+   </defs><rect width="400" height="320" fill="#eeeae0"/><path d="M0 0H300L73 320H0Z" fill="#fff" opacity=".24"/><g><ellipse cx="202" cy="285" rx="91" ry="10" fill="#5f463223"/>
+   <path d="M166 56 Q169 49 174 49 H228 Q235 50 235 56 L231 109 C231 141 288 149 288 207 Q287 255 248 279 Q201 296 154 279 Q115 254 115 207 C115 146 171 144 171 108Z" fill="url(#a0g)"/>
+   <ellipse cx="201" cy="55" rx="34.5" ry="7" fill="#b2bf9c"/><ellipse cx="201" cy="55" rx="28" ry="4.5" fill="#233f32"/>
+   <path d="M176 67 Q204 73 227 67M122 187 Q201 201 281 187M119 198 Q201 213 284 198" stroke="#fff" stroke-opacity=".25" fill="none" stroke-width="2"/>
+   <path d="M135 229 Q128 185 161 164" stroke="#fff" opacity=".16" stroke-linecap="round" stroke-width="11" fill="none"/></g></svg>
+    <text x="140" y="211" font-size="16" fill="#373293">远山 · 陶瓶</text>
+<rect x="55" y="250" width="214" height="66" rx="7" fill="#fff" stroke="#dedfe9"/>
+    <svg x="65" y="258" width="60" height="50" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="台灯插画" viewBox="0 0 400 320" preserveAspectRatio="xMidYMid slice">
+   <defs>
+   <linearGradient id="a1g"><stop stop-color="#657c69"/><stop offset=".28" stop-color="#b2bf9c"/><stop offset=".68" stop-color="#657c69"/><stop offset="1" stop-color="#233f32"/></linearGradient>
+   <linearGradient id="a1l"><stop stop-color="#d19b64"/><stop offset=".3" stop-color="#f6d399"/><stop offset="1" stop-color="#c37547"/></linearGradient>
+   </defs><rect width="400" height="320" fill="#eeeae0"/><path d="M0 0H300L73 320H0Z" fill="#fff" opacity=".24"/><g><ellipse cx="203" cy="279" rx="82" ry="10" fill="#48302026"/><ellipse cx="200" cy="269" rx="66" ry="13" fill="#6b412e"/><ellipse cx="200" cy="264" rx="66" ry="12" fill="#c37547"/>
+   <path d="M192 140h16v120h-16z" fill="#233f32"/><path d="M195 140h4v118h-4z" fill="#fff5"/>
+   <path d="M149 55h102l51 103H98Z" fill="url(#a1l)"/>
+   <path d="M149 55L98 158" stroke="#774523" stroke-width="1.4" opacity=".28"/><path d="M155.375 55L110.75 158" stroke="#774523" stroke-width="1.4" opacity=".28"/><path d="M161.75 55L123.5 158" stroke="#774523" stroke-width="1.4" opacity=".28"/><path d="M168.125 55L136.25 158" stroke="#774523" stroke-width="1.4" opacity=".28"/><path d="M174.5 55L149 158" stroke="#774523" stroke-width="1.4" opacity=".28"/><path d="M180.875 55L161.75 158" stroke="#774523" stroke-width="1.4" opacity=".28"/><path d="M187.25 55L174.5 158" stroke="#774523" stroke-width="1.4" opacity=".28"/><path d="M193.625 55L187.25 158" stroke="#774523" stroke-width="1.4" opacity=".28"/><path d="M200 55L200 158" stroke="#774523" stroke-width="1.4" opacity=".28"/><path d="M206.375 55L212.75 158" stroke="#774523" stroke-width="1.4" opacity=".28"/><path d="M212.75 55L225.5 158" stroke="#774523" stroke-width="1.4" opacity=".28"/><path d="M219.125 55L238.25 158" stroke="#774523" stroke-width="1.4" opacity=".28"/><path d="M225.5 55L251 158" stroke="#774523" stroke-width="1.4" opacity=".28"/><path d="M231.875 55L263.75 158" stroke="#774523" stroke-width="1.4" opacity=".28"/><path d="M238.25 55L276.5 158" stroke="#774523" stroke-width="1.4" opacity=".28"/><path d="M244.625 55L289.25 158" stroke="#774523" stroke-width="1.4" opacity=".28"/><path d="M251 55L302 158" stroke="#774523" stroke-width="1.4" opacity=".28"/>
+   <ellipse cx="200" cy="158" rx="102" ry="8" fill="#ffdea0"/><path d="M255 163v35" stroke="#88613f" stroke-width="2"/><circle cx="255" cy="201" r="4" fill="#83502a"/></g></svg>
+    <text x="140" y="289" font-size="16" fill="#24253b">落日 · 小台灯</text>
+<rect x="55" y="328" width="214" height="66" rx="7" fill="#fff" stroke="#dedfe9"/>
+    <svg x="65" y="336" width="60" height="50" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="托盘插画" viewBox="0 0 400 320" preserveAspectRatio="xMidYMid slice">
+   <defs>
+   <linearGradient id="a2g"><stop stop-color="#657c69"/><stop offset=".28" stop-color="#b2bf9c"/><stop offset=".68" stop-color="#657c69"/><stop offset="1" stop-color="#233f32"/></linearGradient>
+   <linearGradient id="a2l"><stop stop-color="#d19b64"/><stop offset=".3" stop-color="#f6d399"/><stop offset="1" stop-color="#c37547"/></linearGradient>
+   </defs><rect width="400" height="320" fill="#eeeae0"/><path d="M0 0H300L73 320H0Z" fill="#fff" opacity=".24"/><g transform="rotate(-12 200 180)"><ellipse cx="196" cy="217" rx="145" ry="56" fill="#4e2c1d1f"/>
+   <ellipse cx="200" cy="196" rx="142" ry="65" fill="#805439"/><ellipse cx="200" cy="180" rx="142" ry="66" fill="#c3895c"/><ellipse cx="200" cy="183" rx="126" ry="53" fill="#754831"/><ellipse cx="200" cy="187" rx="123" ry="48" fill="url(#a2l)"/>
+   <g stroke="#80543955" fill="none" stroke-width="2"><path d="M112 162q85 38 178 23M87 177q113 50 225 13M141 150q65 25 126 20M123 211q36 14 92 14"/></g>
+   <ellipse cx="199" cy="189" rx="39" ry="13" fill="#59442844"/><path d="M164 141q2 50 16 51h39q14 0 18-51" fill="url(#a2g)"/>
+   <ellipse cx="200" cy="141" rx="36.5" ry="12" fill="#b2bf9c"/><ellipse cx="200" cy="141" rx="30" ry="8" fill="#233f32"/></g></svg>
+    <text x="140" y="367" font-size="16" fill="#24253b">浅滩 · 木托盘</text>
+    <text x="57" y="441" fill="#65667e" font-size="13" letter-spacing="1">OFFLINE  /  LOCAL DRAFT</text>
+    <rect x="329" y="144" width="314" height="236" fill="#eeeae0"/>
+    <g clip-path="url(#collection)"><svg x="643" y="144" width="353" height="236" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="陶器与枝叶静物插画" viewBox="0 0 600 440" preserveAspectRatio="xMidYMid slice">
+   <defs>
+   <linearGradient id="coverg"><stop stop-color="#657c69"/><stop offset=".28" stop-color="#b2bf9c"/><stop offset=".68" stop-color="#657c69"/><stop offset="1" stop-color="#233f32"/></linearGradient>
+   <linearGradient id="coverl"><stop stop-color="#d19b64"/><stop offset=".3" stop-color="#f6d399"/><stop offset="1" stop-color="#c37547"/></linearGradient>
+   </defs><rect width="600" height="440" fill="#d8c9b5"/><path d="M0 0h504L163 440H0Z" fill="#eadcc9"/><path d="M80 0h24L0 184v-40zM321 0h21L127 329H102z" fill="#b1a18c55"/>
+   <path d="M0 321l600-26v145H0Z" fill="#b1987d"/><path d="M0 321l600-26v42L0 401Z" fill="#c9b69e"/><ellipse cx="288" cy="367" rx="226" ry="17" fill="#684e3b40"/>
+   <g stroke="#504f30" fill="none" stroke-width="3.4" stroke-linecap="round"><path d="M245 168Q238 99 355 29M243 159Q253 105 174 48M262 113Q308 80 374 95"/></g>
+   <g fill="#536044"><path d="M320 54Q332 5 390 19Q335 61 320 54M305 68Q276 25 313 12Q325 42 305 68M201 75Q149 83 131 34Q184 36 201 75M287 102Q330 140 371 123Q328 91 287 102M223 103Q245 43 211 27Q205 68 223 103M356 93Q413 61 441 86Q402 112 356 93"/></g>
+   <g transform="translate(19 64) scale(1.12)"><g><ellipse cx="202" cy="285" rx="91" ry="10" fill="#5f463223"/>
+   <path d="M166 56 Q169 49 174 49 H228 Q235 50 235 56 L231 109 C231 141 288 149 288 207 Q287 255 248 279 Q201 296 154 279 Q115 254 115 207 C115 146 171 144 171 108Z" fill="url(#coverg)"/>
+   <ellipse cx="201" cy="55" rx="34.5" ry="7" fill="#b2bf9c"/><ellipse cx="201" cy="55" rx="28" ry="4.5" fill="#233f32"/>
+   <path d="M176 67 Q204 73 227 67M122 187 Q201 201 281 187M119 198 Q201 213 284 198" stroke="#fff" stroke-opacity=".25" fill="none" stroke-width="2"/>
+   <path d="M135 229 Q128 185 161 164" stroke="#fff" opacity=".16" stroke-linecap="round" stroke-width="11" fill="none"/></g></g><g transform="translate(257 185) scale(.86)"><g transform="rotate(-12 200 180)"><ellipse cx="196" cy="217" rx="145" ry="56" fill="#4e2c1d1f"/>
+   <ellipse cx="200" cy="196" rx="142" ry="65" fill="#805439"/><ellipse cx="200" cy="180" rx="142" ry="66" fill="#c3895c"/><ellipse cx="200" cy="183" rx="126" ry="53" fill="#754831"/><ellipse cx="200" cy="187" rx="123" ry="48" fill="url(#coverl)"/>
+   <g stroke="#80543955" fill="none" stroke-width="2"><path d="M112 162q85 38 178 23M87 177q113 50 225 13M141 150q65 25 126 20M123 211q36 14 92 14"/></g>
+   <ellipse cx="199" cy="189" rx="39" ry="13" fill="#59442844"/><path d="M164 141q2 50 16 51h39q14 0 18-51" fill="url(#coverg)"/>
+   <ellipse cx="200" cy="141" rx="36.5" ry="12" fill="#b2bf9c"/><ellipse cx="200" cy="141" rx="30" ry="8" fill="#233f32"/></g></g></svg></g>
+    <g fill="#233f32">
+      <text x="358" y="183" font-size="11" letter-spacing="2.2">SMALL BATCH  /  01</text>
+      <text x="358" y="233" font-family="Georgia, 'Songti SC',serif" font-weight="550" font-size="35">把日常，</text>
+      <text x="358" y="278" font-family="Georgia, 'Songti SC',serif" font-weight="550" font-size="35">留给好器物。</text>
+      <rect x="358" y="307" width="124" height="40" rx="3" fill="#395944"/><text x="379" y="332" fill="#fff" font-size="15">浏览选物 ↓</text>
+      <text x="330" y="439" font-size="22" font-weight="550">本季选物</text><text x="924" y="438" font-size="13" letter-spacing="1.2">03 ITEMS</text>
+    </g>
+  </g>
+</svg>

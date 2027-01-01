@@ -1,0 +1,908 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; img-src data:; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>PageWeave · 离线网页编辑器</title>
+    <style>
+      :root {
+        --ink: #24253b;
+        --sub: #65667e;
+        --blue: #5347c9;
+        --indigo: #373293;
+        --line: #dedfe9;
+        --bg: #f0f1f7;
+        --accent: #edeaff;
+        --red: #b23525;
+        --sans:
+          Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei',
+          sans-serif;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        color: var(--ink);
+        background: var(--bg);
+        font: 14px/1.55 var(--sans);
+        -webkit-font-smoothing: antialiased;
+      }
+      button,
+      input,
+      textarea,
+      select {
+        font: inherit;
+        color: inherit;
+      }
+      button,
+      select {
+        cursor: pointer;
+      }
+      button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        background: white;
+        border: 1px solid var(--line);
+        font-size: 13px;
+        font-weight: 560;
+        white-space: nowrap;
+        min-height: 37px;
+        border-radius: 8px;
+        padding: 7px 13px;
+      }
+      button:hover {
+        background: #f6f6fb;
+        border-color: #c7c8dc;
+      }
+      button:disabled {
+        opacity: 0.42;
+        cursor: default;
+      }
+      button.core {
+        background: var(--blue);
+        color: white;
+        border-color: var(--blue);
+      }
+      button.core:hover {
+        background: var(--indigo);
+      }
+      button.plain {
+        background: none;
+        border-color: transparent;
+        color: #555773;
+        padding-inline: 8px;
+      }
+      button.plain:hover {
+        color: var(--blue);
+        background: #efeff8;
+      }
+      button.tiny {
+        min-height: 30px;
+        padding: 4px 9px;
+        font-size: 12px;
+      }
+      button.delete {
+        color: #aa3326;
+      }
+      button:focus-visible,
+      textarea:focus,
+      input:focus,
+      select:focus {
+        outline: 3px solid #d3ceff;
+        border-color: var(--blue);
+        outline-offset: 0;
+      }
+      svg {
+        width: 17px;
+        height: 17px;
+        flex: none;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      header,
+      .row,
+      .brand,
+      .tools,
+      .actions,
+      .viewbar,
+      .seg,
+      .with-icon,
+      .controls,
+      .status,
+      .meter,
+      .swatches,
+      .image-control,
+      .nav {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+      }
+      header,
+      .row,
+      .viewbar,
+      .meter,
+      .image-control {
+        justify-content: space-between;
+      }
+      header {
+        padding: 13px 25px;
+        background: white;
+        border-bottom: 1px solid var(--line);
+        min-height: 68px;
+      }
+      .brand {
+        font-size: 22px;
+        font-weight: 720;
+        letter-spacing: -0.9px;
+      }
+      .brand svg {
+        width: 34px;
+        height: 34px;
+      }
+      .brand .tag {
+        font-weight: 500;
+        color: var(--sub);
+        border-left: 1px solid var(--line);
+        padding: 2px 0 2px 15px;
+        font-size: 13px;
+        margin-left: 7px;
+        letter-spacing: 0;
+      }
+      main {
+        display: grid;
+        grid-template-columns: 345px minmax(0, 1fr);
+        height: calc(100dvh - 68px);
+        min-height: 620px;
+      }
+      aside {
+        background: white;
+        border-right: 1px solid var(--line);
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        min-width: 0;
+      }
+      .nav {
+        gap: 18px;
+        padding: 0 23px;
+        border-bottom: 1px solid #e8e8f0;
+      }
+      .nav button {
+        border: 0;
+        border-bottom: 3px solid transparent;
+        background: none;
+        color: var(--sub);
+        padding: 15px 6px 12px;
+        font-size: 14px;
+        border-radius: 0;
+        flex: 1;
+      }
+      .nav button[aria-pressed='true'] {
+        color: var(--blue);
+        border-color: var(--blue);
+      }
+      .inside {
+        padding: 20px 23px;
+        overflow: auto;
+        scrollbar-width: thin;
+        flex: 1;
+      }
+      .bottom {
+        padding: 11px 18px;
+        border-top: 1px solid var(--line);
+        font-size: 12px;
+        color: var(--sub);
+        flex-wrap: wrap;
+      }
+      .status {
+        gap: 6px;
+        font-size: 12px;
+        color: var(--sub);
+      }
+      .status:before {
+        content: '';
+        display: block;
+        width: 7px;
+        height: 7px;
+        background: #368165;
+        border-radius: 50%;
+      }
+      .status.dirty:before {
+        background: #e69937;
+      }
+      h2 {
+        font-size: 16px;
+        font-weight: 635;
+      }
+      h3 {
+        font-size: 14px;
+        font-weight: 625;
+      }
+      label {
+        display: block;
+      }
+      .field {
+        margin-top: 14px;
+      }
+      .meter {
+        font-size: 13px;
+        font-weight: 550;
+        gap: 4px;
+        margin-bottom: 6px;
+      }
+      .meter small {
+        font-size: 11px;
+        color: #73758c;
+        font-weight: 400;
+      }
+      .field input,
+      .field select,
+      textarea {
+        width: 100%;
+        min-height: 38px;
+        border: 1px solid #d8dae5;
+        padding: 8px 11px;
+        border-radius: 7px;
+        background: white;
+        font-size: 14px;
+      }
+      textarea {
+        resize: vertical;
+        display: block;
+        min-height: 76px;
+        line-height: 1.5;
+      }
+      textarea.headline {
+        font-size: 18px;
+        font-weight: 610;
+        min-height: 82px;
+      }
+      .hint {
+        font-size: 12px;
+        color: var(--sub);
+        margin-top: 7px;
+        line-height: 1.65;
+      }
+      hr {
+        border: 0;
+        border-top: 1px solid #eaebf2;
+        margin: 21px 0;
+      }
+      .work {
+        min-width: 0;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        background-color: #eeeff6;
+        background-image: radial-gradient(#cdd0e1 0.65px, transparent 0.9px);
+        background-size: 14px 14px;
+      }
+      .viewbar {
+        padding: 11px 23px;
+        background: #f8f8fc;
+        border-bottom: 1px solid var(--line);
+        gap: 8px;
+        min-height: 60px;
+      }
+      .history {
+        display: flex;
+        gap: 4px;
+      }
+      .history button {
+        padding: 6px 8px;
+        min-height: 32px;
+      }
+      .history svg {
+        width: 16px;
+      }
+      .seg {
+        border: 1px solid #dfe0eb;
+        background: #eeeff6;
+        gap: 3px;
+        padding: 3px;
+        border-radius: 10px;
+      }
+      .seg button {
+        min-height: 29px;
+        background: transparent;
+        color: var(--sub);
+        padding: 4px 12px;
+        font-size: 12px;
+        border: 0;
+        border-radius: 6px;
+      }
+      .seg button[aria-pressed='true'] {
+        background: white;
+        color: var(--indigo);
+        box-shadow: 0 1px 4px #15183716;
+      }
+      .view-title {
+        color: var(--sub);
+        font-size: 12px;
+      }
+      .stage {
+        position: relative;
+        flex: 1;
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+        min-height: 0;
+        min-width: 0;
+        overflow: hidden;
+      }
+      .viewport {
+        position: absolute;
+        top: 23px;
+        max-width: 100%;
+        border-radius: 9px;
+        overflow: hidden;
+        background: white;
+        box-shadow:
+          0 12px 40px #33405d14,
+          0 2px 5px #33405d0a;
+        border: 1px solid #d1d4e1;
+      }
+      .viewport.phone {
+        border-radius: 25px;
+        border: 5px solid #2c3046;
+        box-shadow: 0 12px 40px #22254a29;
+      }
+      iframe {
+        display: block;
+        position: absolute;
+        inset: 0;
+        border: 0;
+        transform-origin: top left;
+        background: #fafafa;
+      }
+      .note {
+        font-size: 12px;
+        color: #656984;
+        text-align: center;
+        line-height: 1.45;
+        padding: 0 14px 14px;
+      }
+      .image-control {
+        border: 1px dashed #ced0e1;
+        padding: 10px;
+        border-radius: 9px;
+        margin-top: 14px;
+        background: #fafafe;
+      }
+      .image-control .actions {
+        gap: 5px;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+      }
+      .image-control small {
+        color: var(--sub);
+        display: block;
+        font-size: 11px;
+      }
+      .upload {
+        min-width: 90px;
+      }
+      .item-list {
+        display: grid;
+        gap: 6px;
+        margin: 14px 0;
+      }
+      .item-list button {
+        justify-content: flex-start;
+        min-width: 0;
+        white-space: normal;
+        text-align: left;
+        font-weight: 500;
+      }
+      .item-list button span {
+        min-width: 0;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        overflow: hidden;
+      }
+      .item-list button b {
+        font:
+          500 12px ui-monospace,
+          monospace;
+        opacity: 0.72;
+        margin-right: 5px;
+      }
+      .item-list button[aria-pressed='true'] {
+        border-color: #ccc5ff;
+        background: var(--accent);
+        color: var(--indigo);
+      }
+      .swatches {
+        display: grid;
+        margin: 16px 0 22px;
+        gap: 9px;
+      }
+      .swatches button {
+        min-height: 52px;
+        display: flex;
+        justify-content: space-between;
+        padding: 10px 14px;
+      }
+      .swatches button[aria-pressed='true'] {
+        outline: 2px solid var(--blue);
+        border-color: white;
+      }
+      .swatches .preview {
+        display: flex;
+        border-radius: 5px;
+        overflow: hidden;
+        border: 1px solid #0001;
+      }
+      .swatches i {
+        width: 32px;
+        height: 24px;
+      }
+      .check {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+      }
+      .check input {
+        accent-color: var(--blue);
+        width: 17px;
+        height: 17px;
+        margin: 0;
+      }
+      #issue {
+        background: #fff3ed;
+        border-bottom: 1px solid #e8cdbf;
+        padding: 10px 18px;
+        color: #8e2e1b;
+        font-size: 13px;
+      }
+      #message {
+        position: fixed;
+        left: 50%;
+        bottom: 24px;
+        transform: translateX(-50%);
+        color: white;
+        background: #23243b;
+        box-shadow: 0 5px 15px #0001;
+        border-radius: 10px;
+        padding: 11px 19px;
+        z-index: 5;
+        max-width: 90vw;
+        width: max-content;
+      }
+      #message:empty {
+        display: none;
+      }
+      body.focus main {
+        grid-template-columns: 1fr;
+      }
+      body.focus aside {
+        display: none;
+      }
+      dialog {
+        border: none;
+        max-width: min(92vw, 450px);
+        padding: 25px;
+        color: var(--ink);
+        border-radius: 14px;
+      }
+      dialog p {
+        margin: 13px 0 20px;
+        color: var(--sub);
+      }
+      #pick {
+        width: 580px;
+        max-width: 94vw;
+        padding: clamp(15px, 4vw, 24px);
+        max-height: 93dvh;
+      }
+      #pick p {
+        font-size: 13px;
+        margin: 9px 0 12px;
+      }
+      #pick label {
+        cursor: pointer;
+      }
+      #pickSearch {
+        min-width: 0;
+        flex: 1;
+      }
+      #currency {
+        flex: none;
+        width: auto;
+        max-width: 44%;
+      }
+      #options {
+        margin: 12px 0;
+        max-height: min(38dvh, 355px);
+        overflow: auto;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+      }
+      #options label {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 11px 13px;
+        overflow-wrap: anywhere;
+      }
+      #options label + label {
+        border-top: 1px solid var(--line);
+      }
+      #options label:hover,
+      #options label:has(:checked) {
+        background: var(--accent);
+      }
+      #options input {
+        margin: 0;
+        flex: none;
+        width: 17px;
+        height: 17px;
+        accent-color: var(--blue);
+      }
+      #options span {
+        display: block;
+        font-size: 14px;
+      }
+      #options small {
+        display: block;
+        font-size: 12px;
+        color: var(--sub);
+        margin-top: 3px;
+      }
+      #options p {
+        padding: 10px;
+      }
+      #pickSummary,
+      #pageLabel {
+        font-size: 12px;
+      }
+      #pickSummary {
+        color: var(--indigo);
+        font-weight: 620;
+      }
+      #pickError {
+        color: var(--red);
+      }
+      #pick .actions {
+        margin-top: 12px;
+        flex-wrap: wrap;
+      }
+      #pickCancel {
+        margin-left: auto;
+      }
+      #pickSelected[aria-pressed='true'] {
+        color: var(--indigo);
+        background: var(--accent);
+      }
+      .importRow {
+        margin: 8px 0 12px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+      }
+      .importRow small {
+        font-size: 12px;
+        text-align: right;
+        color: var(--sub);
+      }
+      dialog::backdrop {
+        background: #25264377;
+      }
+      dialog .actions {
+        justify-content: flex-end;
+      }
+      @media (max-width: 1050px) {
+        main {
+          grid-template-columns: 305px minmax(0, 1fr);
+        }
+        .inside {
+          padding: 18px;
+        }
+        .viewbar {
+          padding: 11px 16px;
+        }
+        .brand .tag,
+        .view-title {
+          display: none;
+        }
+        header {
+          padding-inline: 17px;
+        }
+      }
+      @media (max-width: 800px) {
+        header {
+          min-height: 60px;
+          flex-wrap: wrap;
+          gap: 7px;
+          padding: 10px 15px;
+        }
+        .brand {
+          font-size: 19px;
+        }
+        .brand svg {
+          width: 29px;
+        }
+        .tools {
+          gap: 6px;
+        }
+        .tools button {
+          padding: 6px 10px;
+          font-size: 12px;
+          min-height: 34px;
+        }
+        .tools svg {
+          display: none;
+        }
+        main {
+          display: flex;
+          flex-direction: column;
+          height: auto;
+          min-height: 0;
+        }
+        .work {
+          order: -1;
+          height: 55dvh;
+          min-height: 370px;
+          max-height: 580px;
+          flex: none;
+        }
+        .viewbar {
+          min-height: 48px;
+          padding: 6px 12px;
+        }
+        .history button,
+        .viewbar button.plain {
+          padding: 5px 7px;
+          font-size: 12px;
+        }
+        .seg button {
+          padding-inline: 9px;
+        }
+        .viewport {
+          top: 10px;
+        }
+        .nav {
+          position: sticky;
+          top: 0;
+          z-index: 3;
+          background: white;
+        }
+        .note {
+          padding-bottom: 8px;
+          font-size: 11px;
+        }
+        .inside {
+          overflow: visible;
+          padding: 16px 20px 28px;
+        }
+        .nav button {
+          padding: 12px 8px 9px;
+        }
+        .bottom {
+          padding: 12px 20px;
+        }
+        body.focus .work {
+          height: 84dvh;
+          max-height: none;
+        }
+        .viewbar .wide {
+          display: none;
+        }
+      }
+      @media (max-width: 490px) {
+        header {
+          justify-content: center;
+        }
+        .tools {
+          width: 100%;
+        }
+        .tools button {
+          flex: 1;
+        }
+        .brand .tag {
+          display: inline;
+          font-size: 11px;
+        }
+        .brand {
+          font-size: 18px;
+        }
+        .seg svg {
+          display: none;
+        }
+        .viewbar {
+          gap: 4px;
+        }
+        .work {
+          min-height: 330px;
+          height: 49dvh;
+        }
+        .brand svg {
+          width: 24px;
+          height: 24px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg viewBox="0 0 36 36" fill="none" aria-hidden="true">
+          <rect width="36" height="36" rx="10" fill="#5347c9" />
+          <path d="M8 10H21C29 10 29 21 21 21H15" stroke="white" stroke-width="4" />
+          <path
+            d="M10 27V20Q10 16 14 16H24"
+            stroke="#b8f5cc"
+            stroke-linecap="round"
+            stroke-width="4"
+          /></svg
+        >PageWeave <span class="tag">离线网页编辑器</span>
+      </div>
+      <div class="tools">
+        <button id="open">打开草稿</button><button id="save">保存草稿</button
+        ><button class="core" id="export">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5" /></svg
+          >导出网页
+        </button>
+      </div>
+    </header>
+    <input id="draft" type="file" accept=".json,application/json" hidden />
+    <input id="photo" type="file" accept="image/jpeg,image/png,image/webp" hidden />
+    <main>
+      <aside>
+        <nav class="nav" aria-label="编辑区域">
+          <button data-tab="page" aria-pressed="true">首页</button
+          ><button data-tab="items" aria-pressed="false">商品</button
+          ><button data-tab="style" aria-pressed="false">样式</button>
+        </nav>
+        <div id="issue" role="alert" hidden></div>
+        <div class="inside" id="fields"></div>
+        <div class="bottom row">
+          <span class="status" id="status">示例草稿</span
+          ><button class="plain tiny" id="reset">恢复示例</button>
+        </div>
+      </aside>
+      <section class="work" aria-label="实时预览">
+        <div class="viewbar">
+          <div class="controls">
+            <div class="history">
+              <button id="undo" aria-label="撤销" title="撤销">
+                <svg
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  stroke-linejoin="round"
+                  fill="none"
+                  stroke-width="1.9"
+                  stroke-linecap="round"
+                  aria-hidden="true"
+                >
+                  <path d="m8 4-5 5 5 5M3 9h12a6 6 0 0 1 0 12h-3" />
+                </svg>
+              </button>
+              <button id="redo" aria-label="重做" title="重做">
+                <svg
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  stroke-linejoin="round"
+                  fill="none"
+                  stroke-width="1.9"
+                  stroke-linecap="round"
+                  aria-hidden="true"
+                >
+                  <path d="m16 4 5 5-5 5M21 9H9a6 6 0 0 0 0 12h3" />
+                </svg>
+              </button>
+            </div>
+            <span class="view-title">实时预览</span>
+          </div>
+          <div class="seg" role="group" aria-label="预览宽度">
+            <button id="desk" aria-pressed="true">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-width="1.8"
+                aria-hidden="true"
+              >
+                <rect x="2" y="3" width="20" height="14" rx="2" />
+                <path d="M12 17v4M8 21h8" /></svg
+              >桌面</button
+            ><button id="phone" aria-pressed="false">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                aria-hidden="true"
+              >
+                <rect x="6" y="2" width="12" height="20" rx="2" />
+                <path d="M10 18h4" /></svg
+              >手机
+            </button>
+          </div>
+          <button class="plain" id="expand">全页预览</button>
+        </div>
+        <div class="stage" id="stage">
+          <div class="viewport" id="viewport">
+            <iframe title="网页预览" id="canvas" sandbox="allow-same-origin"></iframe>
+          </div>
+        </div>
+        <div class="note">仅在本机编辑 · 预览中不打开外部链接 · 关闭前请保存草稿</div>
+      </section>
+    </main>
+    <input id="catalog" type="file" accept=".csv,.tsv,text/csv,text/tab-separated-values" hidden />
+    <dialog id="pick" aria-labelledby="pickTitle">
+      <div class="row">
+        <h2 id="pickTitle">从 CSV 选品</h2>
+        <span id="pickSummary" role="status"></span>
+      </div>
+      <p id="pickHint"></p>
+      <div class="row">
+        <input type="search" id="pickSearch" aria-label="搜索商品" placeholder="搜索商品名" /><select
+          id="currency"
+          aria-label="展示币种"
+        >
+          <option value="">不加币种</option>
+          <option>¥</option>
+          <option>$</option>
+          <option>€</option>
+          <option>£</option>
+        </select>
+      </div>
+      <div id="options" role="group" aria-label="可选商品"></div>
+      <div class="row">
+        <button id="pickPrev" class="tiny">上一页</button><span id="pageLabel"></span
+        ><button id="pickNext" class="tiny">下一页</button>
+      </div>
+      <p>
+        只取商品名与售价，不抓取图片。不同售价显示最低价起，缺价则不标价。替换整个商品列表，保留首页与样式，可撤销。
+      </p>
+      <p role="alert" id="pickError" hidden></p>
+      <div class="actions">
+        <button id="pickSelected" class="tiny" aria-pressed="false">只看已选</button>
+        <button id="pickCancel">取消</button><button id="applyPicks" class="core">替换商品</button>
+      </div>
+    </dialog>
+    <dialog id="confirm">
+      <h2 id="ask"></h2>
+      <p id="details"></p>
+      <div class="actions">
+        <button id="cancel">取消</button><button id="yes" class="core">确认</button>
+      </div>
+    </dialog>
+    <div id="message" role="status"></div>
+    <script>
+      /* CATALOG_MODULE */
+    </script>
+    <script>
+      /* MODEL_MODULE */
+    </script>
+    <script>
+      /* APP_MODULE */
+    </script>
+  </body>
+</html>

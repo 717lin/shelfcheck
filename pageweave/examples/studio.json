@@ -1,0 +1,40 @@
+{
+  "version": "pageweave/v1",
+  "brand": "松间器物",
+  "label": "SMALL BATCH  /  01",
+  "headline": "把日常，\n留给好器物。",
+  "subtitle": "从一只陶瓶、一盏灯开始，让家里多一点自然的颜色。",
+  "cta": "浏览选物",
+  "contact": "",
+  "section": "本季选物",
+  "footer": "松间器物 · 日常器物小集",
+  "theme": "moss",
+  "image": "",
+  "showPrices": true,
+  "items": [
+    {
+      "title": "远山 · 陶瓶",
+      "price": "¥ 168",
+      "note": "温润的雾青色，适合一枝小花。",
+      "art": "vase",
+      "image": "",
+      "url": ""
+    },
+    {
+      "title": "落日 · 小台灯",
+      "price": "¥ 329",
+      "note": "细密的褶皱，把光柔和地留在桌边。",
+      "art": "lamp",
+      "image": "",
+      "url": ""
+    },
+    {
+      "title": "浅滩 · 木托盘",
+      "price": "¥ 96",
+      "note": "收纳茶盏、首饰与手边的细碎物件。",
+      "art": "tray",
+      "image": "",
+      "url": ""
+    }
+  ]
+}

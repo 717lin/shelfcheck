@@ -1,0 +1,2158 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; img-src data:; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>PageWeave · 离线网页编辑器</title>
+    <style>
+      :root {
+        --ink: #24253b;
+        --sub: #65667e;
+        --blue: #5347c9;
+        --indigo: #373293;
+        --line: #dedfe9;
+        --bg: #f0f1f7;
+        --accent: #edeaff;
+        --red: #b23525;
+        --sans:
+          Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei',
+          sans-serif;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        color: var(--ink);
+        background: var(--bg);
+        font: 14px/1.55 var(--sans);
+        -webkit-font-smoothing: antialiased;
+      }
+      button,
+      input,
+      textarea,
+      select {
+        font: inherit;
+        color: inherit;
+      }
+      button,
+      select {
+        cursor: pointer;
+      }
+      button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        background: white;
+        border: 1px solid var(--line);
+        font-size: 13px;
+        font-weight: 560;
+        white-space: nowrap;
+        min-height: 37px;
+        border-radius: 8px;
+        padding: 7px 13px;
+      }
+      button:hover {
+        background: #f6f6fb;
+        border-color: #c7c8dc;
+      }
+      button:disabled {
+        opacity: 0.42;
+        cursor: default;
+      }
+      button.core {
+        background: var(--blue);
+        color: white;
+        border-color: var(--blue);
+      }
+      button.core:hover {
+        background: var(--indigo);
+      }
+      button.plain {
+        background: none;
+        border-color: transparent;
+        color: #555773;
+        padding-inline: 8px;
+      }
+      button.plain:hover {
+        color: var(--blue);
+        background: #efeff8;
+      }
+      button.tiny {
+        min-height: 30px;
+        padding: 4px 9px;
+        font-size: 12px;
+      }
+      button.delete {
+        color: #aa3326;
+      }
+      button:focus-visible,
+      textarea:focus,
+      input:focus,
+      select:focus {
+        outline: 3px solid #d3ceff;
+        border-color: var(--blue);
+        outline-offset: 0;
+      }
+      svg {
+        width: 17px;
+        height: 17px;
+        flex: none;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      header,
+      .row,
+      .brand,
+      .tools,
+      .actions,
+      .viewbar,
+      .seg,
+      .with-icon,
+      .controls,
+      .status,
+      .meter,
+      .swatches,
+      .image-control,
+      .nav {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+      }
+      header,
+      .row,
+      .viewbar,
+      .meter,
+      .image-control {
+        justify-content: space-between;
+      }
+      header {
+        padding: 13px 25px;
+        background: white;
+        border-bottom: 1px solid var(--line);
+        min-height: 68px;
+      }
+      .brand {
+        font-size: 22px;
+        font-weight: 720;
+        letter-spacing: -0.9px;
+      }
+      .brand svg {
+        width: 34px;
+        height: 34px;
+      }
+      .brand .tag {
+        font-weight: 500;
+        color: var(--sub);
+        border-left: 1px solid var(--line);
+        padding: 2px 0 2px 15px;
+        font-size: 13px;
+        margin-left: 7px;
+        letter-spacing: 0;
+      }
+      main {
+        display: grid;
+        grid-template-columns: 345px minmax(0, 1fr);
+        height: calc(100dvh - 68px);
+        min-height: 620px;
+      }
+      aside {
+        background: white;
+        border-right: 1px solid var(--line);
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        min-width: 0;
+      }
+      .nav {
+        gap: 18px;
+        padding: 0 23px;
+        border-bottom: 1px solid #e8e8f0;
+      }
+      .nav button {
+        border: 0;
+        border-bottom: 3px solid transparent;
+        background: none;
+        color: var(--sub);
+        padding: 15px 6px 12px;
+        font-size: 14px;
+        border-radius: 0;
+        flex: 1;
+      }
+      .nav button[aria-pressed='true'] {
+        color: var(--blue);
+        border-color: var(--blue);
+      }
+      .inside {
+        padding: 20px 23px;
+        overflow: auto;
+        scrollbar-width: thin;
+        flex: 1;
+      }
+      .bottom {
+        padding: 11px 18px;
+        border-top: 1px solid var(--line);
+        font-size: 12px;
+        color: var(--sub);
+        flex-wrap: wrap;
+      }
+      .status {
+        gap: 6px;
+        font-size: 12px;
+        color: var(--sub);
+      }
+      .status:before {
+        content: '';
+        display: block;
+        width: 7px;
+        height: 7px;
+        background: #368165;
+        border-radius: 50%;
+      }
+      .status.dirty:before {
+        background: #e69937;
+      }
+      h2 {
+        font-size: 16px;
+        font-weight: 635;
+      }
+      h3 {
+        font-size: 14px;
+        font-weight: 625;
+      }
+      label {
+        display: block;
+      }
+      .field {
+        margin-top: 14px;
+      }
+      .meter {
+        font-size: 13px;
+        font-weight: 550;
+        gap: 4px;
+        margin-bottom: 6px;
+      }
+      .meter small {
+        font-size: 11px;
+        color: #73758c;
+        font-weight: 400;
+      }
+      .field input,
+      .field select,
+      textarea {
+        width: 100%;
+        min-height: 38px;
+        border: 1px solid #d8dae5;
+        padding: 8px 11px;
+        border-radius: 7px;
+        background: white;
+        font-size: 14px;
+      }
+      textarea {
+        resize: vertical;
+        display: block;
+        min-height: 76px;
+        line-height: 1.5;
+      }
+      textarea.headline {
+        font-size: 18px;
+        font-weight: 610;
+        min-height: 82px;
+      }
+      .hint {
+        font-size: 12px;
+        color: var(--sub);
+        margin-top: 7px;
+        line-height: 1.65;
+      }
+      hr {
+        border: 0;
+        border-top: 1px solid #eaebf2;
+        margin: 21px 0;
+      }
+      .work {
+        min-width: 0;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        background-color: #eeeff6;
+        background-image: radial-gradient(#cdd0e1 0.65px, transparent 0.9px);
+        background-size: 14px 14px;
+      }
+      .viewbar {
+        padding: 11px 23px;
+        background: #f8f8fc;
+        border-bottom: 1px solid var(--line);
+        gap: 8px;
+        min-height: 60px;
+      }
+      .history {
+        display: flex;
+        gap: 4px;
+      }
+      .history button {
+        padding: 6px 8px;
+        min-height: 32px;
+      }
+      .history svg {
+        width: 16px;
+      }
+      .seg {
+        border: 1px solid #dfe0eb;
+        background: #eeeff6;
+        gap: 3px;
+        padding: 3px;
+        border-radius: 10px;
+      }
+      .seg button {
+        min-height: 29px;
+        background: transparent;
+        color: var(--sub);
+        padding: 4px 12px;
+        font-size: 12px;
+        border: 0;
+        border-radius: 6px;
+      }
+      .seg button[aria-pressed='true'] {
+        background: white;
+        color: var(--indigo);
+        box-shadow: 0 1px 4px #15183716;
+      }
+      .view-title {
+        color: var(--sub);
+        font-size: 12px;
+      }
+      .stage {
+        position: relative;
+        flex: 1;
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+        min-height: 0;
+        min-width: 0;
+        overflow: hidden;
+      }
+      .viewport {
+        position: absolute;
+        top: 23px;
+        max-width: 100%;
+        border-radius: 9px;
+        overflow: hidden;
+        background: white;
+        box-shadow:
+          0 12px 40px #33405d14,
+          0 2px 5px #33405d0a;
+        border: 1px solid #d1d4e1;
+      }
+      .viewport.phone {
+        border-radius: 25px;
+        border: 5px solid #2c3046;
+        box-shadow: 0 12px 40px #22254a29;
+      }
+      iframe {
+        display: block;
+        position: absolute;
+        inset: 0;
+        border: 0;
+        transform-origin: top left;
+        background: #fafafa;
+      }
+      .note {
+        font-size: 12px;
+        color: #656984;
+        text-align: center;
+        line-height: 1.45;
+        padding: 0 14px 14px;
+      }
+      .image-control {
+        border: 1px dashed #ced0e1;
+        padding: 10px;
+        border-radius: 9px;
+        margin-top: 14px;
+        background: #fafafe;
+      }
+      .image-control .actions {
+        gap: 5px;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+      }
+      .image-control small {
+        color: var(--sub);
+        display: block;
+        font-size: 11px;
+      }
+      .upload {
+        min-width: 90px;
+      }
+      .item-list {
+        display: grid;
+        gap: 6px;
+        margin: 14px 0;
+      }
+      .item-list button {
+        justify-content: flex-start;
+        min-width: 0;
+        white-space: normal;
+        text-align: left;
+        font-weight: 500;
+      }
+      .item-list button span {
+        min-width: 0;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        overflow: hidden;
+      }
+      .item-list button b {
+        font:
+          500 12px ui-monospace,
+          monospace;
+        opacity: 0.72;
+        margin-right: 5px;
+      }
+      .item-list button[aria-pressed='true'] {
+        border-color: #ccc5ff;
+        background: var(--accent);
+        color: var(--indigo);
+      }
+      .swatches {
+        display: grid;
+        margin: 16px 0 22px;
+        gap: 9px;
+      }
+      .swatches button {
+        min-height: 52px;
+        display: flex;
+        justify-content: space-between;
+        padding: 10px 14px;
+      }
+      .swatches button[aria-pressed='true'] {
+        outline: 2px solid var(--blue);
+        border-color: white;
+      }
+      .swatches .preview {
+        display: flex;
+        border-radius: 5px;
+        overflow: hidden;
+        border: 1px solid #0001;
+      }
+      .swatches i {
+        width: 32px;
+        height: 24px;
+      }
+      .check {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+      }
+      .check input {
+        accent-color: var(--blue);
+        width: 17px;
+        height: 17px;
+        margin: 0;
+      }
+      #issue {
+        background: #fff3ed;
+        border-bottom: 1px solid #e8cdbf;
+        padding: 10px 18px;
+        color: #8e2e1b;
+        font-size: 13px;
+      }
+      #message {
+        position: fixed;
+        left: 50%;
+        bottom: 24px;
+        transform: translateX(-50%);
+        color: white;
+        background: #23243b;
+        box-shadow: 0 5px 15px #0001;
+        border-radius: 10px;
+        padding: 11px 19px;
+        z-index: 5;
+        max-width: 90vw;
+        width: max-content;
+      }
+      #message:empty {
+        display: none;
+      }
+      body.focus main {
+        grid-template-columns: 1fr;
+      }
+      body.focus aside {
+        display: none;
+      }
+      dialog {
+        border: none;
+        max-width: min(92vw, 450px);
+        padding: 25px;
+        color: var(--ink);
+        border-radius: 14px;
+      }
+      dialog p {
+        margin: 13px 0 20px;
+        color: var(--sub);
+      }
+      #pick {
+        width: 580px;
+        max-width: 94vw;
+        padding: clamp(15px, 4vw, 24px);
+        max-height: 93dvh;
+      }
+      #pick p {
+        font-size: 13px;
+        margin: 9px 0 12px;
+      }
+      #pick label {
+        cursor: pointer;
+      }
+      #pickSearch {
+        min-width: 0;
+        flex: 1;
+      }
+      #currency {
+        flex: none;
+        width: auto;
+        max-width: 44%;
+      }
+      #options {
+        margin: 12px 0;
+        max-height: min(38dvh, 355px);
+        overflow: auto;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+      }
+      #options label {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 11px 13px;
+        overflow-wrap: anywhere;
+      }
+      #options label + label {
+        border-top: 1px solid var(--line);
+      }
+      #options label:hover,
+      #options label:has(:checked) {
+        background: var(--accent);
+      }
+      #options input {
+        margin: 0;
+        flex: none;
+        width: 17px;
+        height: 17px;
+        accent-color: var(--blue);
+      }
+      #options span {
+        display: block;
+        font-size: 14px;
+      }
+      #options small {
+        display: block;
+        font-size: 12px;
+        color: var(--sub);
+        margin-top: 3px;
+      }
+      #options p {
+        padding: 10px;
+      }
+      #pickSummary,
+      #pageLabel {
+        font-size: 12px;
+      }
+      #pickSummary {
+        color: var(--indigo);
+        font-weight: 620;
+      }
+      #pickError {
+        color: var(--red);
+      }
+      #pick .actions {
+        margin-top: 12px;
+        flex-wrap: wrap;
+      }
+      #pickCancel {
+        margin-left: auto;
+      }
+      #pickSelected[aria-pressed='true'] {
+        color: var(--indigo);
+        background: var(--accent);
+      }
+      .importRow {
+        margin: 8px 0 12px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+      }
+      .importRow small {
+        font-size: 12px;
+        text-align: right;
+        color: var(--sub);
+      }
+      dialog::backdrop {
+        background: #25264377;
+      }
+      dialog .actions {
+        justify-content: flex-end;
+      }
+      @media (max-width: 1050px) {
+        main {
+          grid-template-columns: 305px minmax(0, 1fr);
+        }
+        .inside {
+          padding: 18px;
+        }
+        .viewbar {
+          padding: 11px 16px;
+        }
+        .brand .tag,
+        .view-title {
+          display: none;
+        }
+        header {
+          padding-inline: 17px;
+        }
+      }
+      @media (max-width: 800px) {
+        header {
+          min-height: 60px;
+          flex-wrap: wrap;
+          gap: 7px;
+          padding: 10px 15px;
+        }
+        .brand {
+          font-size: 19px;
+        }
+        .brand svg {
+          width: 29px;
+        }
+        .tools {
+          gap: 6px;
+        }
+        .tools button {
+          padding: 6px 10px;
+          font-size: 12px;
+          min-height: 34px;
+        }
+        .tools svg {
+          display: none;
+        }
+        main {
+          display: flex;
+          flex-direction: column;
+          height: auto;
+          min-height: 0;
+        }
+        .work {
+          order: -1;
+          height: 55dvh;
+          min-height: 370px;
+          max-height: 580px;
+          flex: none;
+        }
+        .viewbar {
+          min-height: 48px;
+          padding: 6px 12px;
+        }
+        .history button,
+        .viewbar button.plain {
+          padding: 5px 7px;
+          font-size: 12px;
+        }
+        .seg button {
+          padding-inline: 9px;
+        }
+        .viewport {
+          top: 10px;
+        }
+        .nav {
+          position: sticky;
+          top: 0;
+          z-index: 3;
+          background: white;
+        }
+        .note {
+          padding-bottom: 8px;
+          font-size: 11px;
+        }
+        .inside {
+          overflow: visible;
+          padding: 16px 20px 28px;
+        }
+        .nav button {
+          padding: 12px 8px 9px;
+        }
+        .bottom {
+          padding: 12px 20px;
+        }
+        body.focus .work {
+          height: 84dvh;
+          max-height: none;
+        }
+        .viewbar .wide {
+          display: none;
+        }
+      }
+      @media (max-width: 490px) {
+        header {
+          justify-content: center;
+        }
+        .tools {
+          width: 100%;
+        }
+        .tools button {
+          flex: 1;
+        }
+        .brand .tag {
+          display: inline;
+          font-size: 11px;
+        }
+        .brand {
+          font-size: 18px;
+        }
+        .seg svg {
+          display: none;
+        }
+        .viewbar {
+          gap: 4px;
+        }
+        .work {
+          min-height: 330px;
+          height: 49dvh;
+        }
+        .brand svg {
+          width: 24px;
+          height: 24px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg viewBox="0 0 36 36" fill="none" aria-hidden="true">
+          <rect width="36" height="36" rx="10" fill="#5347c9" />
+          <path d="M8 10H21C29 10 29 21 21 21H15" stroke="white" stroke-width="4" />
+          <path
+            d="M10 27V20Q10 16 14 16H24"
+            stroke="#b8f5cc"
+            stroke-linecap="round"
+            stroke-width="4"
+          /></svg
+        >PageWeave <span class="tag">离线网页编辑器</span>
+      </div>
+      <div class="tools">
+        <button id="open">打开草稿</button><button id="save">保存草稿</button
+        ><button class="core" id="export">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5" /></svg
+          >导出网页
+        </button>
+      </div>
+    </header>
+    <input id="draft" type="file" accept=".json,application/json" hidden />
+    <input id="photo" type="file" accept="image/jpeg,image/png,image/webp" hidden />
+    <main>
+      <aside>
+        <nav class="nav" aria-label="编辑区域">
+          <button data-tab="page" aria-pressed="true">首页</button
+          ><button data-tab="items" aria-pressed="false">商品</button
+          ><button data-tab="style" aria-pressed="false">样式</button>
+        </nav>
+        <div id="issue" role="alert" hidden></div>
+        <div class="inside" id="fields"></div>
+        <div class="bottom row">
+          <span class="status" id="status">示例草稿</span
+          ><button class="plain tiny" id="reset">恢复示例</button>
+        </div>
+      </aside>
+      <section class="work" aria-label="实时预览">
+        <div class="viewbar">
+          <div class="controls">
+            <div class="history">
+              <button id="undo" aria-label="撤销" title="撤销">
+                <svg
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  stroke-linejoin="round"
+                  fill="none"
+                  stroke-width="1.9"
+                  stroke-linecap="round"
+                  aria-hidden="true"
+                >
+                  <path d="m8 4-5 5 5 5M3 9h12a6 6 0 0 1 0 12h-3" />
+                </svg>
+              </button>
+              <button id="redo" aria-label="重做" title="重做">
+                <svg
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  stroke-linejoin="round"
+                  fill="none"
+                  stroke-width="1.9"
+                  stroke-linecap="round"
+                  aria-hidden="true"
+                >
+                  <path d="m16 4 5 5-5 5M21 9H9a6 6 0 0 0 0 12h3" />
+                </svg>
+              </button>
+            </div>
+            <span class="view-title">实时预览</span>
+          </div>
+          <div class="seg" role="group" aria-label="预览宽度">
+            <button id="desk" aria-pressed="true">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-width="1.8"
+                aria-hidden="true"
+              >
+                <rect x="2" y="3" width="20" height="14" rx="2" />
+                <path d="M12 17v4M8 21h8" /></svg
+              >桌面</button
+            ><button id="phone" aria-pressed="false">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                aria-hidden="true"
+              >
+                <rect x="6" y="2" width="12" height="20" rx="2" />
+                <path d="M10 18h4" /></svg
+              >手机
+            </button>
+          </div>
+          <button class="plain" id="expand">全页预览</button>
+        </div>
+        <div class="stage" id="stage">
+          <div class="viewport" id="viewport">
+            <iframe title="网页预览" id="canvas" sandbox="allow-same-origin"></iframe>
+          </div>
+        </div>
+        <div class="note">仅在本机编辑 · 预览中不打开外部链接 · 关闭前请保存草稿</div>
+      </section>
+    </main>
+    <input id="catalog" type="file" accept=".csv,.tsv,text/csv,text/tab-separated-values" hidden />
+    <dialog id="pick" aria-labelledby="pickTitle">
+      <div class="row">
+        <h2 id="pickTitle">从 CSV 选品</h2>
+        <span id="pickSummary" role="status"></span>
+      </div>
+      <p id="pickHint"></p>
+      <div class="row">
+        <input type="search" id="pickSearch" aria-label="搜索商品" placeholder="搜索商品名" /><select
+          id="currency"
+          aria-label="展示币种"
+        >
+          <option value="">不加币种</option>
+          <option>¥</option>
+          <option>$</option>
+          <option>€</option>
+          <option>£</option>
+        </select>
+      </div>
+      <div id="options" role="group" aria-label="可选商品"></div>
+      <div class="row">
+        <button id="pickPrev" class="tiny">上一页</button><span id="pageLabel"></span
+        ><button id="pickNext" class="tiny">下一页</button>
+      </div>
+      <p>
+        只取商品名与售价，不抓取图片。不同售价显示最低价起，缺价则不标价。替换整个商品列表，保留首页与样式，可撤销。
+      </p>
+      <p role="alert" id="pickError" hidden></p>
+      <div class="actions">
+        <button id="pickSelected" class="tiny" aria-pressed="false">只看已选</button>
+        <button id="pickCancel">取消</button><button id="applyPicks" class="core">替换商品</button>
+      </div>
+    </dialog>
+    <dialog id="confirm">
+      <h2 id="ask"></h2>
+      <p id="details"></p>
+      <div class="actions">
+        <button id="cancel">取消</button><button id="yes" class="core">确认</button>
+      </div>
+    </dialog>
+    <div id="message" role="status"></div>
+    <script>
+      
+'use strict';
+// Same pure module for the offline UI and the CLI. No fetches or persistence.
+const ShelfCheck = (() => {
+  const MAX_BYTES = 5 * 1024 * 1024;
+  const aliases = {
+    title: [
+      'Title',
+      'Product title',
+      'Product name',
+      '商品名',
+      '商品名称',
+      '标题',
+      '商品标题',
+      '产品名称',
+    ],
+    handle: ['URL handle', 'Handle', 'Slug', '商品链接标识', '网址标识', '商品标识'],
+    sku: ['SKU', 'Variant SKU', '商品编码', '货号', '款号'],
+    price: ['Price', 'Variant Price', '售价', '价格', '商品价格'],
+    compare: ['Compare-at price', 'Compare at price', 'Variant Compare At Price', '原价', '划线价'],
+    image: ['Product image URL', 'Image Src', 'Image URL', '主图链接', '图片链接', '图片地址'],
+    alt: ['Image alt text', 'Image Alt', 'Alt', '图片描述', '替代文本', '图片替代文本'],
+    option: ['Option1 value', 'Option1 Value', '规格值', '规格'],
+  };
+  const norm = (x) => x.normalize('NFKC').trim().toLowerCase();
+  const headerKey = (x) => norm(x).replace(/[\s_-]+/g, ' ');
+  const headerMap = new Map(
+    Object.entries(aliases).flatMap(([name, keys]) => keys.map((k) => [headerKey(k), name])),
+  );
+  const names = {
+    title: '标题',
+    handle: '商品标识',
+    sku: 'SKU',
+    price: '售价',
+    compare: '划线价',
+    image: '图片地址',
+    alt: '图片描述',
+    option: '规格',
+  };
+  const help = {
+    columns: '字段数量与表头不同。检查本行的分隔符及引号，含逗号的值必须用双引号包围。',
+    title: '首条商品记录没有标题。填入名称，或给变体提供已出现过的商品标识。',
+    handle: '商品标识为空，无法可靠地把变体归到同一个商品。',
+    slug: '标识里混有空格、斜杠或网址参数。请确认这里填的是路径片段。',
+    conflict: '相同标识出现了不同的商品标题。确认是同款变体还是重用了标识。',
+    duplicate: 'SKU 在另一条记录中出现。核实是否为不同规格误用了同一个编码。',
+    missing_sku: '商品行缺少 SKU。若需要同步库存，请指定唯一的商品编码。',
+    missing_price: '没有填写售价。请确认是否真要留空，不要让默认价格意外生效。',
+    price: '请填写非负数值，使用小数点，不含币种、空格或千位分隔符。',
+    compare: '划线价没有高于实际售价。请检查是否将两列填反，或移除无效的划线价。',
+    url: '需要完整的 HTTP 或 HTTPS 图片网址，且不应包含登录信息。这里只查格式，不访问图片。',
+    http: '图片链接仍使用 HTTP。确认源站支持 HTTPS 后再替换。',
+    image: '这个商品的所有行都缺少图片链接。确认是否需要补主图。',
+    alt: '图片缺少替代文本。用简短的语句说明主体、颜色和款式。',
+    formula: '该字段可能被表格软件当成公式。确认内容，并将对应列设置为纯文本。',
+  };
+  function guess(text) {
+    const count = new Map([
+      [',', 0],
+      ['\t', 0],
+      [';', 0],
+    ]);
+    let quote = false,
+      has = false;
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (c === '"') {
+        if (quote && text[i + 1] === '"') {
+          i++;
+          continue;
+        }
+        quote = !quote;
+      } else if (!quote && count.has(c)) count.set(c, count.get(c) + 1);
+      else if (!quote && (c === '\r' || c === '\n')) {
+        if (has) break;
+      }
+      if (!/\s/.test(c)) has = true;
+    }
+    return [...count].sort((a, b) => b[1] - a[1])[0][0];
+  }
+  function parse(input, split = 'auto') {
+    if (typeof input !== 'string' || new TextEncoder().encode(input).byteLength > MAX_BYTES)
+      throw Error('文件上限为 5 MiB。');
+    if (input.includes('\0')) throw Error('检测到二进制内容。请另存为 UTF-8 CSV。');
+    const text = input.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
+    const sep = split === 'auto' ? guess(text) : split;
+    if (![',', ';', '\t'].includes(sep)) throw Error('请选择逗号、分号或制表符。');
+    const rows = [];
+    let row = [],
+      field = '',
+      line = 1,
+      start = 1,
+      quoted = false,
+      closed = false,
+      cells = 0;
+    function pushField() {
+      if (row.length >= 256 || ++cells > 500000)
+        throw Error('文件超过 256 列或 500,000 个单元格，请先拆分。');
+      row.push(field);
+      field = '';
+      closed = false;
+    }
+    function pushRow() {
+      pushField();
+      if (row.length !== 1 || row[0].trim() !== '') rows.push({ line: start, cells: row });
+      if (rows.length > 25001) throw Error('最多检查 25,000 条商品记录。');
+      row = [];
+      start = line + 1;
+    }
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (quoted) {
+        if (ch === '"') {
+          if (text[i + 1] === '"') {
+            field += '"';
+            i++;
+          } else {
+            quoted = false;
+            closed = true;
+          }
+        } else {
+          field += ch;
+          if (ch === '\n') line++;
+        }
+      } else if (ch === sep) pushField();
+      else if (ch === '\n') {
+        pushRow();
+        line++;
+      } else if (closed) throw Error('第 ' + line + ' 行：右引号后有多余字符。');
+      else if (ch === '"') {
+        if (field) throw Error('第 ' + line + ' 行：双引号需要放在字段开头。');
+        quoted = true;
+      } else field += ch;
+      if (field.length > 65536) throw Error('第 ' + line + ' 行的单元格超过 65,536 个字符单元。');
+    }
+    if (quoted) throw Error('第 ' + start + ' 行开始的引号没有闭合。');
+    if (row.length || field || closed) pushRow();
+    if (rows.length < 2) throw Error('需要表头和至少一条商品记录。');
+    return { rows, separator: sep };
+  }
+  function amount(s) {
+    if (!/^\d{1,14}(?:\.\d{1,4})?$/.test(s)) return null;
+    const [int, decimal = ''] = s.split('.');
+    return BigInt(int + decimal.padEnd(4, '0'));
+  }
+  const dangerous = (s) => /^[\u0000-\u0020]*[=+\-@\t\r]/.test(s);
+  const short = (v) => Array.from(v).slice(0, 112).join('');
+  function analyze(input, split, collect) {
+    const { rows, separator } = parse(input, split);
+    const [header, ...records] = rows;
+    const cols = Object.create(null);
+    header.cells.forEach((word, i) => {
+      const k = headerMap.get(headerKey(word));
+      if (!k) return;
+      if (k in cols) throw Error('发现两列对应「' + names[k] + '」，请保留一列后再检查。');
+      cols[k] = i;
+    });
+    if (!('title' in cols)) throw Error('找不到商品标题列。请使用 Title、商品名称或标题。');
+    const problems = { error: [], warning: [] },
+      skus = new Map(),
+      groups = new Map(),
+      badRows = new Set();
+    let err = 0,
+      warn = 0;
+    function add(row, level, code, column, value = '', relatedLine = null) {
+      if (column === 'image' && value)
+        value = value.replace(/^(https?:\/\/)[^/]*@/i, '$1[redacted]@').split(/[?#]/)[0];
+      if (level === 'error') err++;
+      else warn++;
+      badRows.add(row.line);
+      if (problems[level].length >= 6000) return;
+      problems[level].push({
+        line: row.line,
+        level,
+        code,
+        field: column ? names[column] : '整行',
+        item: short(row.item),
+        value: short(value),
+        relatedLine,
+        message: help[code],
+      });
+    }
+    for (const row of records) {
+      const value = (k) => (row.cells[cols[k]] || '').trim();
+      const t = value('title'),
+        h = value('handle'),
+        sku = value('sku'),
+        img = value('image');
+      row.item = sku || t || h || '未命名';
+      if (row.cells.length !== header.cells.length) {
+        add(row, 'error', 'columns', '', row.cells.length + ' / ' + header.cells.length);
+        continue;
+      }
+      const key = h ? 'id:' + norm(h) : 'line:' + row.line;
+      let group = groups.get(key);
+      if (!group) {
+        group = {
+          first: row,
+          title: t,
+          hasImage: false,
+          variants: 0,
+          unpriced: false,
+          min: null,
+          max: null,
+          display: '',
+        };
+        groups.set(key, group);
+        if (!t) add(row, 'error', 'title', 'title');
+      } else if (t && group.title && norm(t) !== norm(group.title)) {
+        add(row, 'error', 'conflict', 'title', t, group.first.line);
+      }
+      group.hasImage ||= Boolean(img);
+      if ('handle' in cols && !h) add(row, 'warning', 'handle', 'handle');
+      if (h && /[\s/?#\\]/.test(h)) add(row, 'warning', 'slug', 'handle', h);
+      const imageOnly = img && !t && !sku && !value('price') && !value('option') && group.first !== row;
+      for (const k of ['sku', 'title', 'handle', 'alt']) {
+        if (dangerous(value(k))) add(row, 'warning', 'formula', k, value(k));
+      }
+      if (sku) {
+        const id = norm(sku);
+        if (skus.has(id)) add(row, 'error', 'duplicate', 'sku', sku, skus.get(id));
+        else skus.set(id, row.line);
+      } else if (!imageOnly && 'sku' in cols) add(row, 'warning', 'missing_sku', 'sku');
+      const raw = value('price'),
+        was = value('compare');
+      const actual = amount(raw),
+        before = amount(was);
+      if (collect && !imageOnly) {
+        group.variants++;
+        if (actual === null) group.unpriced = true;
+        else {
+          if (group.min === null || actual < group.min) {
+            group.min = actual;
+            group.display = raw;
+          }
+          if (group.max === null || actual > group.max) group.max = actual;
+        }
+      }
+      if (!raw && 'price' in cols && !imageOnly) add(row, 'warning', 'missing_price', 'price');
+      if (raw && actual === null) add(row, 'error', 'price', 'price', raw);
+      if (was && before === null) add(row, 'error', 'price', 'compare', was);
+      if (before !== null && actual !== null && before <= actual)
+        add(row, 'warning', 'compare', 'compare', was);
+      if (img) {
+        try {
+          if (!/^https?:\/\/[^/\s]+/i.test(img) || /\s/.test(img)) throw Error();
+          const url = new URL(img);
+          if (!url.hostname || url.username || url.password) throw Error();
+          if (url.protocol === 'http:') add(row, 'warning', 'http', 'image', img);
+        } catch {
+          add(row, 'error', 'url', 'image', img);
+        }
+        if (!value('alt')) add(row, 'warning', 'alt', 'alt');
+      }
+    }
+    if ('image' in cols)
+      for (const g of groups.values()) if (!g.hasImage) add(g.first, 'warning', 'image', 'image');
+    // Keep actionable errors ahead of earlier warnings when a file is large.
+    const issues = problems.error.concat(problems.warning).slice(0, 6000);
+    issues.sort((a, b) => (a.level === b.level ? a.line - b.line : a.level === 'error' ? -1 : 1));
+    // Selection mode is intentionally separate from the report: never export SKU,
+    // supplier columns, original image URLs or other metadata into a web page.
+    if (collect) {
+      if (err) {
+        const first = issues[0];
+        throw Error(
+          'CSV 有 ' +
+            err +
+            ' 个错误，请先用 ShelfCheck 修正。第 ' +
+            first.line +
+            ' 行：' +
+            first.message,
+        );
+      }
+      const choices = Array.from(groups.values(), (g) => ({
+        title: g.title,
+        line: g.first.line,
+        variants: g.variants,
+        price: g.unpriced || g.min === null ? '' : g.display + (g.min !== g.max ? ' 起' : ''),
+      }));
+      return { choices, warnings: warn };
+    }
+    return {
+      version: 1,
+      rows: records.length,
+      products: groups.size,
+      uniqueSkus: skus.size,
+      affectedRows: badRows.size,
+      errors: err,
+      warnings: warn,
+      columns: Object.keys(cols).map((k) => names[k]),
+      separator: separator === '\t' ? 'TAB' : separator,
+      omitted: err + warn - issues.length,
+      issues,
+    };
+  }
+  const audit = (input, split = 'auto') => analyze(input, split, false);
+  const catalog = (input, split = 'auto') => analyze(input, split, true);
+  function csv(issues) {
+    const escape = (s) => {
+      const t = String(s ?? '').replace(/[\r\n]+/g, ' ');
+      return '"' + (dangerous(t) ? "'" : '') + t.replace(/"/g, '""') + '"';
+    };
+    const rows = [
+      ['原始行', '严重程度', '检查项', '商品或SKU', '字段', '问题值', '关联行', '修正建议'],
+      ...issues.map((i) => [
+        i.line,
+        i.level,
+        i.code,
+        i.item,
+        i.field,
+        i.value,
+        i.relatedLine,
+        i.message,
+      ]),
+    ];
+    return '\uFEFF' + rows.map((r) => r.map(escape).join(',')).join('\r\n') + '\r\n';
+  }
+  return { audit, catalog, parse, csv, MAX_BYTES };
+})();
+if (typeof module !== 'undefined' && module.exports) module.exports = ShelfCheck;
+
+    </script>
+    <script>
+      
+'use strict';
+const Weave = (() => {
+  const themes = {
+    moss: {
+      label: '苔绿',
+      ink: '#233f32',
+      paper: '#faf8f2',
+      soft: '#eeeae0',
+      accent: '#395944',
+      glaze: '#657c69',
+      light: '#b2bf9c',
+      warm: '#c37547',
+    },
+    clay: {
+      label: '陶土',
+      ink: '#592f26',
+      paper: '#fcf5ea',
+      soft: '#f3e3d2',
+      accent: '#9a4b35',
+      glaze: '#b96449',
+      light: '#e1a582',
+      warm: '#c69253',
+    },
+    tide: {
+      label: '墨蓝',
+      ink: '#1a3646',
+      paper: '#f6f7f5',
+      soft: '#e6ecee',
+      accent: '#254c61',
+      glaze: '#466b84',
+      light: '#aec8ca',
+      warm: '#c58546',
+    },
+  };
+  const kinds = { vase: '陶瓶', lamp: '台灯', tray: '托盘', card: '编号卡' };
+  const limits = {
+    brand: 32,
+    label: 56,
+    headline: 90,
+    subtitle: 240,
+    section: 45,
+    cta: 36,
+    contact: 320,
+    footer: 180,
+    title: 60,
+    price: 32,
+    note: 180,
+    url: 640,
+  };
+  const MAX_IMAGE = 1572864;
+  const MAX_JSON = 16 * 1024 * 1024;
+  const esc = (x) =>
+    String(x).replace(
+      /[&<>"']/g,
+      (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
+    );
+  const has = (obj, k) => Object.prototype.hasOwnProperty.call(obj, k);
+  const cleanLink = (input, contact = false) => {
+    if (typeof input !== 'string' || !input.trim()) return '';
+    const s = input.trim();
+    if (/[\s\\<>"\x00-\x1f\x7f]/.test(s)) return '';
+    if (contact && /^mailto:[A-Z0-9_+.-]+@[A-Z0-9-]+(?:\.[A-Z0-9-]+)+$/i.test(s)) return s;
+    if (!/^https:\/\/[^/]/i.test(s)) return '';
+    try {
+      const u = new URL(s);
+      return u.hostname && !u.username && !u.password && u.protocol === 'https:' ? u.href : '';
+    } catch {
+      return '';
+    }
+  };
+  function raster(s) {
+    if (s === '') return '';
+    if (typeof s !== 'string' || s.length > Math.ceil(MAX_IMAGE / 3) * 4 + 50)
+      throw Error('单张图片不能超过 1.5 MiB。');
+    const m = /^data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/]+={0,2})$/.exec(s);
+    if (!m || m[2].length % 4 !== 0) throw Error('图片必须是内嵌的 PNG、JPEG 或 WebP。');
+    const bytes = (m[2].length * 3) / 4 - (m[2].endsWith('==') ? 2 : m[2].endsWith('=') ? 1 : 0);
+    if (bytes > MAX_IMAGE || bytes < 12) throw Error('图片大小不正确。');
+    const first = atob(m[2].slice(0, 16));
+    const ok =
+      m[1] === 'png'
+        ? first.startsWith('\x89PNG\r\n\x1a\n')
+        : m[1] === 'jpeg'
+          ? first.startsWith('\xff\xd8\xff')
+          : first.startsWith('RIFF') && first.slice(8) === 'WEBP';
+    if (!ok) throw Error('图片格式与文件内容不匹配。');
+    return s;
+  }
+  function validate(source, { draft = false } = {}) {
+    if (!source || typeof source !== 'object' || source.version !== 'pageweave/v1')
+      throw Error('请选择 PageWeave v1 的 JSON 草稿。');
+    if (typeof source.theme !== 'string' || !has(themes, source.theme)) throw Error('配色不存在。');
+    if (typeof source.showPrices !== 'boolean') throw Error('价格显示设置不正确。');
+    if (!Array.isArray(source.items) || source.items.length < 1 || source.items.length > 6)
+      throw Error('请保留 1 到 6 件商品。');
+    function field(o, k, name, required = false) {
+      const t = o[k];
+      if (typeof t !== 'string' || t.length > limits[k] || /[\0-\x08\x0b\x0c\x0e-\x1f]/.test(t))
+        throw Error(name + ' 格式不正确或超过 ' + limits[k] + ' 字符。');
+      if (required && !draft && !t.trim()) throw Error('请填写' + name + '。');
+      return t;
+    }
+    function link(o, key, name) {
+      const input = field(o, key, name);
+      if (!draft && input.trim() && !cleanLink(input, key === 'contact'))
+        throw Error(
+          name + '需要使用完整的 HTTPS 网址' + (key === 'contact' ? '或 mailto: 邮箱' : '') + '。',
+        );
+      return input;
+    }
+    return {
+      version: source.version,
+      theme: source.theme,
+      showPrices: source.showPrices,
+      brand: field(source, 'brand', '站点名', true),
+      label: field(source, 'label', '眉题'),
+      headline: field(source, 'headline', '主标题', true),
+      subtitle: field(source, 'subtitle', '简介'),
+      cta: field(source, 'cta', '按钮文字'),
+      section: field(source, 'section', '栏目标题', true),
+      contact: link(source, 'contact', '联系链接'),
+      footer: field(source, 'footer', '页脚'),
+      image: raster(source.image),
+      items: source.items.map((item, i) => {
+        const label = '商品 ' + (i + 1);
+        if (!item || typeof item !== 'object' || typeof item.art !== 'string' || !has(kinds, item.art))
+          throw Error(label + ' 的插图不存在。');
+        return {
+          title: field(item, 'title', label + ' 名称', true),
+          price: field(item, 'price', label + ' 价格'),
+          note: field(item, 'note', label + ' 介绍'),
+          url: link(item, 'url', label + ' 链接'),
+          image: raster(item.image),
+          art: item.art,
+        };
+      }),
+    };
+  }
+  function readDraft(text) {
+    if (typeof text !== 'string' || new TextEncoder().encode(text).byteLength > MAX_JSON)
+      throw Error('草稿最大 16 MiB。');
+    let obj;
+    try {
+      obj = JSON.parse(text.replace(/^\uFEFF/, ''));
+    } catch {
+      throw Error('草稿不是有效的 JSON。');
+    }
+    return validate(obj, { draft: true });
+  }
+  // Original vector placeholders. Every fill and gradient is from the fixed theme table.
+  function artwork(kind, theme, uid) {
+    const { glaze, light, warm, ink } = theme;
+    const vase = `<g><ellipse cx="202" cy="285" rx="91" ry="10" fill="#5f463223"/>
+   <path d="M166 56 Q169 49 174 49 H228 Q235 50 235 56 L231 109 C231 141 288 149 288 207 Q287 255 248 279 Q201 296 154 279 Q115 254 115 207 C115 146 171 144 171 108Z" fill="url(#${uid}g)"/>
+   <ellipse cx="201" cy="55" rx="34.5" ry="7" fill="${light}"/><ellipse cx="201" cy="55" rx="28" ry="4.5" fill="${ink}"/>
+   <path d="M176 67 Q204 73 227 67M122 187 Q201 201 281 187M119 198 Q201 213 284 198" stroke="#fff" stroke-opacity=".25" fill="none" stroke-width="2"/>
+   <path d="M135 229 Q128 185 161 164" stroke="#fff" opacity=".16" stroke-linecap="round" stroke-width="11" fill="none"/></g>`;
+    const lamp = `<g><ellipse cx="203" cy="279" rx="82" ry="10" fill="#48302026"/><ellipse cx="200" cy="269" rx="66" ry="13" fill="#6b412e"/><ellipse cx="200" cy="264" rx="66" ry="12" fill="${warm}"/>
+   <path d="M192 140h16v120h-16z" fill="${ink}"/><path d="M195 140h4v118h-4z" fill="#fff5"/>
+   <path d="M149 55h102l51 103H98Z" fill="url(#${uid}l)"/>
+   ${Array.from({ length: 17 }, (_, i) => `<path d="M${149 + i * 6.375} 55L${98 + i * 12.75} 158" stroke="#774523" stroke-width="1.4" opacity=".28"/>`).join('')}
+   <ellipse cx="200" cy="158" rx="102" ry="8" fill="#ffdea0"/><path d="M255 163v35" stroke="#88613f" stroke-width="2"/><circle cx="255" cy="201" r="4" fill="#83502a"/></g>`;
+    const tray = `<g transform="rotate(-12 200 180)"><ellipse cx="196" cy="217" rx="145" ry="56" fill="#4e2c1d1f"/>
+   <ellipse cx="200" cy="196" rx="142" ry="65" fill="#805439"/><ellipse cx="200" cy="180" rx="142" ry="66" fill="#c3895c"/><ellipse cx="200" cy="183" rx="126" ry="53" fill="#754831"/><ellipse cx="200" cy="187" rx="123" ry="48" fill="url(#${uid}l)"/>
+   <g stroke="#80543955" fill="none" stroke-width="2"><path d="M112 162q85 38 178 23M87 177q113 50 225 13M141 150q65 25 126 20M123 211q36 14 92 14"/></g>
+   <ellipse cx="199" cy="189" rx="39" ry="13" fill="#59442844"/><path d="M164 141q2 50 16 51h39q14 0 18-51" fill="url(#${uid}g)"/>
+   <ellipse cx="200" cy="141" rx="36.5" ry="12" fill="${light}"/><ellipse cx="200" cy="141" rx="30" ry="8" fill="${ink}"/></g>`;
+    const scene = `<rect width="600" height="440" fill="#d8c9b5"/><path d="M0 0h504L163 440H0Z" fill="#eadcc9"/><path d="M80 0h24L0 184v-40zM321 0h21L127 329H102z" fill="#b1a18c55"/>
+   <path d="M0 321l600-26v145H0Z" fill="#b1987d"/><path d="M0 321l600-26v42L0 401Z" fill="#c9b69e"/><ellipse cx="288" cy="367" rx="226" ry="17" fill="#684e3b40"/>
+   <g stroke="#504f30" fill="none" stroke-width="3.4" stroke-linecap="round"><path d="M245 168Q238 99 355 29M243 159Q253 105 174 48M262 113Q308 80 374 95"/></g>
+   <g fill="#536044"><path d="M320 54Q332 5 390 19Q335 61 320 54M305 68Q276 25 313 12Q325 42 305 68M201 75Q149 83 131 34Q184 36 201 75M287 102Q330 140 371 123Q328 91 287 102M223 103Q245 43 211 27Q205 68 223 103M356 93Q413 61 441 86Q402 112 356 93"/></g>
+   <g transform="translate(19 64) scale(1.12)">${vase}</g><g transform="translate(257 185) scale(.86)">${tray}</g>`;
+    const number = String(Number(uid.slice(1)) + 1).padStart(2, '0');
+    const card = `<circle cx="325" cy="58" r="157" fill="${light}" opacity=".44"/><path d="M0 232L400 131V320H0z" fill="${glaze}" opacity=".32"/><path d="M40 43H98" stroke="${ink}" stroke-width="2"/><text x="34" y="193" font-family="Georgia,serif" font-size="115" fill="${ink}">${number}</text>`;
+    const hero = kind === 'hero';
+    const view = hero ? '0 0 600 440' : '0 0 400 320';
+    return `<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${hero ? '陶器与枝叶静物' : kinds[kind]}插画" viewBox="${view}" preserveAspectRatio="xMidYMid slice">
+   <defs>
+   <linearGradient id="${uid}g"><stop stop-color="${glaze}"/><stop offset=".28" stop-color="${light}"/><stop offset=".68" stop-color="${glaze}"/><stop offset="1" stop-color="${ink}"/></linearGradient>
+   <linearGradient id="${uid}l"><stop stop-color="#d19b64"/><stop offset=".3" stop-color="#f6d399"/><stop offset="1" stop-color="${warm}"/></linearGradient>
+   </defs>${hero ? scene : `<rect width="400" height="320" fill="${theme.soft}"/><path d="M0 0H300L73 320H0Z" fill="#fff" opacity=".24"/>${{ vase, lamp, tray, card }[kind]}`}</svg>`;
+  }
+  const style = `*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+ img,svg{display:block;width:100%;height:100%;object-fit:cover}button{border:0;background:none;padding:0;font:inherit;cursor:pointer}button,a{color:inherit;text-decoration:none}button:focus-visible,a:focus-visible{outline:3px solid currentColor;outline-offset:5px}button:hover,a:hover{text-decoration:underline;text-underline-offset:4px}h1,h2,h3,p{margin:0}
+ header,footer,main{width:min(1120px,90%);margin:auto}header,footer,.title,.meta,nav{display:flex;justify-content:space-between;align-items:center;gap:15px}
+ header{min-height:78px;padding-block:14px}nav{gap:26px;font-size:14px;flex-shrink:0}.logo,h1,h2,h3{font-family:Georgia,"Songti SC","Noto Serif CJK SC",serif}.logo{font-size:24px;font-weight:600;letter-spacing:2px}
+ .hero{display:grid;grid-template-columns:47% 53%;background:var(--soft);overflow:hidden;border-radius:4px}.copy{padding:clamp(32px,5vw,80px);align-self:center}
+ .eyebrow{text-transform:uppercase;letter-spacing:.19em;font:600 12px/1.5 ui-monospace,monospace;margin-bottom:26px}
+ h1{white-space:pre-line;font-size:clamp(34px,4vw,58px);line-height:1.23;font-weight:560;letter-spacing:-.03em}.intro{margin-top:22px;white-space:pre-wrap;line-height:1.85;max-width:34em;opacity:.88}
+ .cta{display:inline-flex;align-items:center;gap:23px;border-radius:3px;padding:13px 20px;margin-top:26px;color:white;background:var(--accent);font-size:14px}
+ .art{position:relative;aspect-ratio:5/4;background:var(--soft);overflow:hidden;border-radius:3px}.cover{position:relative;min-height:335px}.cover>img,.cover>svg{position:absolute;inset:0}
+ .title{padding:45px 0 22px;align-items:baseline}h2{font-size:30px;font-weight:550}.edition{font:500 12px ui-monospace,monospace;letter-spacing:.15em}
+ .items{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 23px}.items:has(>:nth-child(2):last-child),.items:has(>:nth-child(4):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
+ .meta{margin:15px 0 5px;align-items:baseline}h3{font-size:21px;font-weight:550}.price{font-variant-numeric:tabular-nums;font-size:16px;max-width:50%}.note{font-size:14px;opacity:.83;white-space:pre-wrap}
+ .more{display:inline-block;margin-top:10px;padding-bottom:2px;border-bottom:1px solid currentColor;font-size:13px}footer{margin-top:60px;padding:25px 0 36px;border-top:1px solid #8080804d;font-size:14px}footer a,footer button{flex:none}nav>*{min-width:0}.cta{max-width:100%;text-align:left}.cta span{flex:none}
+ body{overflow-wrap:anywhere}.copy,article,nav,.logo{min-width:0}nav{max-width:45%}
+ @media(max-width:770px){header{min-height:64px}.logo{font-size:20px}nav{gap:14px;font-size:13px}.hero{display:flex;flex-direction:column}.cover{aspect-ratio:1.38;min-height:0;order:-1}.copy{padding:28px;width:100%}h1{font-size:clamp(32px,7vw,46px)}.eyebrow{margin-bottom:13px}.intro{margin-top:14px;font-size:15px}.cta{margin-top:18px}.title{padding:30px 0 16px}h2{font-size:25px}.items,.items:has(>:nth-child(2):last-child),.items:has(>:nth-child(4):last-child){grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 15px}h3{font-size:18px}.price{font-size:14px}footer{margin-top:35px}}
+ @media(max-width:520px){.items,.items:has(>:nth-child(2):last-child),.items:has(>:nth-child(4):last-child){grid-template-columns:1fr}.art{aspect-ratio:1.35}header,footer,main{width:91%}.copy{padding:24px}.note{font-size:14px}.edition{letter-spacing:0}}
+ `;
+  function render(source, preview = false) {
+    const d = validate(source, { draft: preview });
+    const theme = themes[d.theme];
+    const rasterOrArt = (url, alt, kind, uid) =>
+      url ? `<img src="${url}" alt="${esc(alt)}">` : artwork(kind, theme, uid);
+    // A srcdoc document inherits the editor's base URL. Don't navigate that URL.
+    // The parent handles the two known jumps; only exported pages contain real links.
+    function jump(id, label, cls = '') {
+      const attr = cls ? ' class="' + cls + '"' : '';
+      return preview
+        ? `<button type="button"${attr} data-jump="${id}">${label}</button>`
+        : `<a${attr} href="#${id}">${label}</a>`;
+    }
+    function link(url, label, detail = true) {
+      if (!url) return '';
+      const cls = detail ? ' class="more"' : '';
+      const name = detail ? label + ' ↗' : label;
+      return preview
+        ? `<span${cls} title="外部链接在导出后生效">${name}</span>`
+        : `<a${cls} href="${esc(url)}" rel="noopener noreferrer">${name}</a>`;
+    }
+    const contact = cleanLink(d.contact, true);
+    const items = d.items
+      .map(
+        (p, i) => `<article><div class="art">${rasterOrArt(p.image, p.title, p.art, 'a' + i)}</div>
+   <div class="meta"><h3>${esc(p.title || '待命名商品')}</h3>${d.showPrices && p.price ? `<span class="price">${esc(p.price)}</span>` : ''}</div>
+   <p class="note">${esc(p.note)}</p>${link(cleanLink(p.url), '查看详情')}</article>`,
+      )
+      .join('\n');
+    return `<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer"><meta name="description" content="${esc(d.subtitle)}">
+<title>${esc(d.brand)} · ${esc(d.headline.replace(/\s+/g, ' '))}</title>
+<style>:root{--ink:${theme.ink};--paper:${theme.paper};--soft:${theme.soft};--accent:${theme.accent}}${style}</style></head>
+<body id="top"><header><div class="logo">${esc(d.brand || '站点名称')}</div><nav>${jump('collection', esc(d.section || '选物'))}${link(contact, '联系', false)}</nav></header>
+<main><section class="hero"><div class="copy">${d.label ? `<p class="eyebrow">${esc(d.label)}</p>` : ''}<h1>${esc(d.headline || '主标题')}</h1>
+${d.subtitle ? `<p class="intro">${esc(d.subtitle)}</p>` : ''}
+${d.cta ? jump('collection', esc(d.cta) + ' <span aria-hidden="true">↓</span>', 'cta') : ''}</div><div class="cover">${rasterOrArt(d.image, d.headline, 'hero', 'cover')}</div></section>
+<section id="collection"><div class="title"><h2>${esc(d.section || '选物')}</h2><span class="edition">${String(d.items.length).padStart(2, '0')} ${d.items.length === 1 ? 'ITEM' : 'ITEMS'}</span></div>
+<div class="items">${items}</div></section></main>
+<footer><span>${esc(d.footer)}</span>${jump('top', '回到顶部 ↑')}</footer></body></html>\n`;
+  }
+  // Import only the chosen public display fields. Avoid silent truncation of product names.
+  function fromCatalog(source, selected, currency = '') {
+    if (!Array.isArray(selected) || !selected.length || selected.length > 6)
+      throw Error('请选择 1 到 6 个商品。');
+    if (!['', '¥', '$', '€', '£'].includes(currency)) throw Error('请选择货币符号。');
+    const items = selected.map(({ title, price, line }) => {
+      const name = title.trim().replace(/[\t\n\r]+/g, ' ');
+      if (!name || name.length > limits.title)
+        throw Error('第 ' + line + ' 行商品名需要 1 到 ' + limits.title + ' 个字符，请先在原表调整。');
+      return {
+        title: name,
+        price: price && currency ? currency + ' ' + price : price,
+        note: '',
+        url: '',
+        image: '',
+        art: 'card',
+      };
+    });
+    return validate({ ...source, items }, { draft: true });
+  }
+  return {
+    fromCatalog,
+    validate,
+    readDraft,
+    render,
+    raster,
+    cleanLink,
+    themes,
+    limits,
+    kinds,
+    MAX_JSON,
+    MAX_IMAGE,
+  };
+})();
+if (typeof module !== 'undefined' && module.exports) module.exports = Weave;
+
+    </script>
+    <script>
+      
+'use strict';
+const EXAMPLE = {"version":"pageweave/v1","brand":"松间器物","label":"SMALL BATCH  /  01","headline":"把日常，\n留给好器物。","subtitle":"从一只陶瓶、一盏灯开始，让家里多一点自然的颜色。","cta":"浏览选物","contact":"","section":"本季选物","footer":"松间器物 · 日常器物小集","theme":"moss","image":"","showPrices":true,"items":[{"title":"远山 · 陶瓶","price":"¥ 168","note":"温润的雾青色，适合一枝小花。","art":"vase","image":"","url":""},{"title":"落日 · 小台灯","price":"¥ 329","note":"细密的褶皱，把光柔和地留在桌边。","art":"lamp","image":"","url":""},{"title":"浅滩 · 木托盘","price":"¥ 96","note":"收纳茶盏、首饰与手边的细碎物件。","art":"tray","image":"","url":""}]};
+const $ = (id) => document.getElementById(id);
+const surface = $('fields');
+let model = Weave.validate(EXAMPLE),
+  section = 'page',
+  current = 0,
+  phone = window.innerWidth < 700,
+  dirty = false;
+let pending,
+  renderTimer,
+  toastTimer,
+  fieldKey = '',
+  lastEdit = 0,
+  sequence = 0,
+  imageTarget = null;
+const undo = [],
+  redo = [];
+const item = () => model.items[current];
+const copy = (d) => ({ ...d, items: d.items.map((p) => ({ ...p })) });
+const entry = () => ({ model: copy(model), current });
+function updateButtons() {
+  $('undo').disabled = undo.length === 0;
+  $('redo').disabled = redo.length === 0;
+  $('status').textContent = dirty
+    ? '尚未保存草稿'
+    : model.brand === EXAMPLE.brand && !undo.length
+      ? '示例草稿'
+      : '草稿已载入或导出';
+  $('status').classList.toggle('dirty', dirty);
+}
+function inform(text) {
+  clearTimeout(toastTimer);
+  $('message').textContent = text;
+  toastTimer = setTimeout(() => ($('message').textContent = ''), 3500);
+}
+function alertUser(text) {
+  $('issue').textContent = text;
+  $('issue').hidden = !text;
+  if (text) {
+    if (document.body.classList.contains('focus')) toggleFull();
+    inform(text);
+  }
+}
+function capHistory(stack) {
+  // Snapshots share immutable image strings. Limit the distinct image payload
+  // in each stack so replacing many large cover photos won't grow indefinitely.
+  if (stack.length > 40) stack.splice(0, stack.length - 40);
+  const seen = new Set();
+  let weight = 0;
+  for (let i = stack.length - 1; i >= 0; i--) {
+    const d = stack[i].model;
+    for (const img of [d.image, ...d.items.map((p) => p.image)]) {
+      if (img && !seen.has(img)) {
+        weight += img.length;
+        seen.add(img);
+      }
+    }
+    if (weight > 21 * 1024 * 1024) {
+      stack.splice(0, i + 1);
+      return;
+    }
+  }
+}
+function checkpoint(key = '') {
+  const now = Date.now();
+  if (!key || key !== fieldKey || now - lastEdit > 900) {
+    undo.push(entry());
+    capHistory(undo);
+  }
+  redo.length = 0;
+  fieldKey = key;
+  lastEdit = now;
+}
+function changed(rebuild = true) {
+  sequence++;
+  dirty = true;
+  alertUser('');
+  updateButtons();
+  if (rebuild) buildForm();
+  clearTimeout(renderTimer);
+  renderTimer = setTimeout(preview, rebuild ? 0 : 120);
+}
+function mutate(fn) {
+  checkpoint();
+  fn();
+  changed();
+}
+function restore(from, to) {
+  if (!from.length) return;
+  to.push(entry());
+  capHistory(to);
+  const snapshot = from.pop();
+  model = snapshot.model;
+  current = snapshot.current;
+  fieldKey = '';
+  changed();
+}
+function ask(title, description, go) {
+  pending = go;
+  $('ask').textContent = title;
+  $('details').textContent = description;
+  $('confirm').showModal();
+}
+$('cancel').onclick = () => {
+  pending = null;
+  $('confirm').close();
+};
+$('confirm').oncancel = () => {
+  pending = null;
+};
+$('yes').onclick = () => {
+  const fn = pending;
+  pending = null;
+  $('confirm').close();
+  if (fn) fn();
+};
+function make(parent, type, cl = '', text = '') {
+  const el = document.createElement(type);
+  el.className = cl;
+  el.textContent = text;
+  parent.append(el);
+  return el;
+}
+function btn(parent, label, fn, cls = '') {
+  const el = make(parent, 'button', cls, label);
+  el.type = 'button';
+  el.onclick = fn;
+  return el;
+}
+function textField(target, k, name, multi = false, example = '') {
+  const group = make(surface, 'label', 'field'),
+    head = make(group, 'span', 'meter');
+  make(head, 'span', '', name);
+  const count = make(head, 'small', '', target[k].length + ' / ' + Weave.limits[k]);
+  const input = make(group, multi ? 'textarea' : 'input', k);
+  input.value = target[k];
+  input.setAttribute('aria-label', name);
+  input.maxLength = Weave.limits[k];
+  input.placeholder = example;
+  input.autocomplete = 'off';
+  if (multi) input.rows = 2;
+  const editKey = section + ':' + current + ':' + k;
+  input.oninput = () => {
+    checkpoint(editKey);
+    target[k] = input.value;
+    count.textContent = input.value.length + ' / ' + input.maxLength;
+    if (k === 'title') {
+      const label = surface.querySelector('.item-list button[aria-pressed="true"] span');
+      if (label) label.textContent = input.value || '待命名商品';
+    }
+    changed(false);
+  };
+  input.onblur = () => {
+    fieldKey = '';
+  };
+  return input;
+}
+function photo(target, isCover) {
+  const row = make(surface, 'div', 'image-control');
+  const caption = make(row, 'div', 'upload');
+  make(caption, 'h3', '', isCover ? '封面图' : '商品图');
+  make(caption, 'small', '', target.image ? '已嵌入本地图片' : '内置矢量插图');
+  const controls = make(row, 'div', 'actions');
+  if (target.image) btn(controls, '移除', () => mutate(() => (target.image = '')), 'plain tiny');
+  btn(
+    controls,
+    target.image ? '更换图片' : '选本地图片',
+    () => {
+      imageTarget = { target, sequence };
+      $('photo').click();
+    },
+    'tiny',
+  );
+  make(surface, 'p', 'hint', '支持 JPG、PNG、WebP，单张不超过 1.5 MiB。');
+}
+async function checkPhoto(url) {
+  if (!url) return;
+  const pic = new Image();
+  pic.src = url;
+  try {
+    await pic.decode();
+  } catch {
+    throw Error('不能解码图片，请换用普通的 JPG、PNG 或 WebP。');
+  }
+  if (!pic.naturalWidth || !pic.naturalHeight || pic.naturalWidth * pic.naturalHeight > 24000000)
+    throw Error('请将图片缩小到 2,400 万像素以内。');
+}
+function loadFile(f) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(Error('读取图片失败。'));
+    reader.readAsDataURL(f);
+  });
+}
+$('photo').onchange = async (e) => {
+  const photo = e.target.files[0],
+    request = imageTarget;
+  e.target.value = '';
+  imageTarget = null;
+  if (!photo || !request) return;
+  try {
+    if (!['image/jpeg', 'image/webp', 'image/png'].includes(photo.type) || photo.size > Weave.MAX_IMAGE)
+      throw Error('请用不超过 1.5 MiB 的 JPG、PNG 或 WebP。');
+    const url = Weave.raster(await loadFile(photo));
+    await checkPhoto(url);
+    if (request.sequence !== sequence) {
+      inform('草稿已变化，请重新选择图片。');
+      return;
+    }
+    mutate(() => (request.target.image = url));
+    inform('图片已嵌入草稿');
+  } catch (err) {
+    alertUser(err.message);
+  }
+};
+// Move only the preview, not the editor or the surrounding browser window.
+function frameFocus(doc) {
+  const scroller = doc?.scrollingElement;
+  if (!scroller) return;
+  if (section === 'page') scroller.scrollTop = 0;
+  if (section === 'items') {
+    const card = doc.querySelectorAll('article')[current];
+    if (card) scroller.scrollTop += card.getBoundingClientRect().top - 20;
+  }
+}
+function buildForm() {
+  const pos = surface.scrollTop;
+  surface.replaceChildren();
+  for (const b of document.querySelectorAll('[data-tab]'))
+    b.setAttribute('aria-pressed', String(b.dataset.tab === section));
+  if (section === 'page') {
+    const intro = make(surface, 'div', 'row');
+    make(intro, 'h2', '', '网站内容');
+    btn(intro, '从 CSV 选品', () => $('catalog').click(), 'tiny');
+    textField(model, 'brand', '站点名');
+    textField(model, 'label', '眉题', false, '选填');
+    textField(model, 'headline', '主标题', true);
+    textField(model, 'subtitle', '简介', true, '选填');
+    textField(model, 'cta', '按钮文字', false, '留空则隐藏');
+    photo(model, true);
+    make(surface, 'hr');
+    make(surface, 'h2', '', '导航与页脚');
+    textField(model, 'section', '栏目标题');
+    textField(model, 'contact', '联系链接', false, 'https://… 或 mailto:…');
+    textField(model, 'footer', '页脚', true, '选填');
+  } else if (section === 'items') {
+    const row = make(surface, 'div', 'row');
+    make(row, 'h2', '', '商品列表 · ' + model.items.length + ' / 6');
+    const add = btn(
+      row,
+      '＋ 新增商品',
+      () =>
+        mutate(() => {
+          current = model.items.length;
+          model.items.push({
+            title: '新品 ' + (current + 1),
+            price: '',
+            note: '',
+            url: '',
+            image: '',
+            art: 'vase',
+          });
+        }),
+      'tiny',
+    );
+    add.disabled = model.items.length >= 6;
+    const importRow = make(surface, 'div', 'importRow');
+    btn(importRow, '从 CSV 选品', () => $('catalog').click(), 'tiny');
+    make(importRow, 'small', '', '本地检查 · 最多选 6 件');
+    const list = make(surface, 'div', 'item-list');
+    model.items.forEach((it, i) => {
+      const pick = btn(list, '', () => {
+        fieldKey = '';
+        current = i;
+        buildForm();
+        frameFocus($('canvas').contentDocument);
+      });
+      make(pick, 'b', '', String(i + 1).padStart(2, '0'));
+      make(pick, 'span', '', it.title || '待命名商品');
+      pick.setAttribute('aria-pressed', String(current === i));
+    });
+    const order = make(surface, 'div', 'row'),
+      left = make(order, 'div', 'actions');
+    function move(step) {
+      mutate(() => {
+        const to = current + step;
+        [model.items[current], model.items[to]] = [model.items[to], model.items[current]];
+        current = to;
+      });
+    }
+    btn(left, '上移', () => move(-1), 'tiny').disabled = current === 0;
+    btn(left, '下移', () => move(1), 'tiny').disabled = current === model.items.length - 1;
+    btn(
+      order,
+      '移除商品',
+      () =>
+        ask('移除当前商品？', '仅从本地草稿中移除，可点击撤销找回。', () =>
+          mutate(() => {
+            model.items.splice(current, 1);
+            current = Math.min(current, model.items.length - 1);
+          }),
+        ),
+      'tiny delete',
+    ).disabled = model.items.length <= 1;
+    const p = item();
+    textField(p, 'title', '商品名称');
+    textField(p, 'price', '展示价格', false, '例如 ¥ 128');
+    textField(p, 'note', '商品介绍', true);
+    textField(p, 'url', '商品链接', false, 'https://…  留空不显示');
+    if (!p.image) {
+      const wrap = make(surface, 'label', 'field');
+      make(wrap, 'span', 'meter', '内置插图');
+      const selector = make(wrap, 'select');
+      for (const [id, name] of Object.entries(Weave.kinds)) selector.add(new Option(name, id));
+      selector.value = p.art;
+      selector.onchange = () => mutate(() => (p.art = selector.value));
+    }
+    photo(p, false);
+  } else {
+    make(surface, 'h2', '', '页面配色');
+    make(surface, 'p', 'hint', '更改背景、按钮与插画的配色，不会修改你的照片。');
+    const palette = make(surface, 'div', 'swatches');
+    for (const [name, c] of Object.entries(Weave.themes)) {
+      const b = btn(palette, c.label, () => {
+        if (model.theme !== name) mutate(() => (model.theme = name));
+      });
+      b.setAttribute('aria-pressed', String(model.theme === name));
+      const sample = make(b, 'span', 'preview');
+      for (const value of [c.paper, c.soft, c.light, c.accent])
+        make(sample, 'i').style.background = value;
+    }
+    const label = make(surface, 'label', 'check');
+    const check = make(label, 'input');
+    check.type = 'checkbox';
+    check.checked = model.showPrices;
+    check.onchange = () => mutate(() => (model.showPrices = check.checked));
+    make(label, 'span', '', '显示商品价格');
+    make(surface, 'hr');
+    make(surface, 'h3', '', '发布前检查');
+    make(
+      surface,
+      'p',
+      'hint',
+      '本工具只生成静态展示页。请把示例替换为自己的内容，确认图片可以公开，并移除照片中的隐私信息。',
+    );
+    make(
+      surface,
+      'p',
+      'hint',
+      '保存草稿会下载 JSON，方便下次继续编辑。导出网页会得到一份无需脚本即可打开的 HTML，外部链接在导出后生效。',
+    );
+  }
+  surface.scrollTop = pos;
+}
+// Retain source rows only while the selection dialog is open. The page itself
+// never receives raw CSV cells, SKU, image URLs, supplier names or other columns.
+let choices = [],
+  picked = new Set(),
+  page = 0,
+  onlyPicked = false;
+const pageSize = 12;
+const updateChoiceCount = () => {
+  $('pickSummary').textContent = '已选 ' + picked.size + ' / 6';
+  $('applyPicks').disabled = !picked.size;
+};
+function selectionError(reason = '') {
+  $('pickError').hidden = !reason;
+  $('pickError').textContent = reason;
+}
+function showChoices() {
+  const needle = $('pickSearch').value.normalize('NFKC').trim().toLowerCase();
+  const list = choices.filter(
+    (p) => (!onlyPicked || picked.has(p)) && p.title.normalize('NFKC').toLowerCase().includes(needle),
+  );
+  const pages = Math.max(1, Math.ceil(list.length / pageSize));
+  page = Math.max(0, Math.min(page, pages - 1));
+  $('pickSelected').setAttribute('aria-pressed', String(onlyPicked));
+  $('pageLabel').textContent = page + 1 + ' / ' + pages + ' · ' + list.length + ' 件';
+  $('pickPrev').disabled = page === 0;
+  $('pickNext').disabled = page + 1 >= pages;
+  const box = $('options');
+  box.replaceChildren();
+  if (!list.length) make(box, 'p', '', onlyPicked ? '没有匹配的已选商品。' : '未找到匹配商品。');
+  for (const p of list.slice(page * pageSize, (page + 1) * pageSize)) {
+    const label = make(box, 'label');
+    const check = make(label, 'input');
+    check.type = 'checkbox';
+    check.checked = picked.has(p);
+    const name = make(label, 'span', '', p.title.slice(0, 80) + (p.title.length > 80 ? '…' : ''));
+    const price = p.price ? ($('currency').value + ' ' + p.price).trim() : '不标价';
+    make(name, 'small', '', '第 ' + p.line + ' 行 · ' + p.variants + ' 个规格 · ' + price);
+    check.onchange = () => {
+      selectionError();
+      if (check.checked && picked.size === 6) {
+        check.checked = false;
+        selectionError('最多选 6 件，请先取消其他商品。');
+      } else if (check.checked) picked.add(p);
+      else picked.delete(p);
+      if (onlyPicked) showChoices();
+      else updateChoiceCount();
+    };
+  }
+  box.scrollTop = 0;
+  updateChoiceCount();
+}
+$('catalog').onchange = async (e) => {
+  const file = e.target.files[0];
+  e.target.value = '';
+  if (!file) return;
+  const ticket = sequence;
+  try {
+    if (file.size > ShelfCheck.MAX_BYTES) throw Error('文件上限为 5 MiB。');
+    const raw = new TextDecoder('utf-8', { fatal: true }).decode(await file.arrayBuffer());
+    const parsed = ShelfCheck.catalog(raw);
+    if (ticket !== sequence) {
+      inform('草稿已变化，请重新选表。');
+      return;
+    }
+    choices = parsed.choices;
+    picked = new Set(choices.length <= 6 ? choices : []);
+    onlyPicked = false;
+    page = 0;
+    $('pickSearch').value = '';
+    $('currency').value = '';
+    $('pickHint').textContent =
+      '识别到 ' +
+      choices.length +
+      ' 件商品，' +
+      parsed.warnings +
+      ' 条提醒。' +
+      (parsed.warnings ? '如有疑问请用 ShelfCheck 核对原表。' : '') +
+      (choices.length <= 6 ? '默认已全选。' : '可搜索、跨页勾选。');
+    alertUser('');
+    selectionError();
+    showChoices();
+    $('pick').showModal();
+  } catch (err) {
+    alertUser('无法选品：' + (err instanceof TypeError ? '请使用 UTF-8 编码的 CSV。' : err.message));
+  }
+};
+$('pickSearch').oninput = () => {
+  page = 0;
+  showChoices();
+};
+$('currency').onchange = showChoices;
+$('pickSelected').onclick = () => {
+  onlyPicked = !onlyPicked;
+  page = 0;
+  $('pickSearch').value = '';
+  showChoices();
+};
+$('pickPrev').onclick = () => {
+  page--;
+  showChoices();
+};
+$('pickNext').onclick = () => {
+  page++;
+  showChoices();
+};
+$('pickCancel').onclick = () => $('pick').close();
+$('pick').onclose = () => {
+  choices = [];
+  picked.clear();
+  $('options').replaceChildren();
+  $('pickSearch').value = '';
+};
+$('applyPicks').onclick = () => {
+  try {
+    const next = Weave.fromCatalog(
+      model,
+      choices.filter((p) => picked.has(p)),
+      $('currency').value,
+    );
+    $('pick').close();
+    mutate(() => {
+      model = next;
+      section = 'items';
+      current = 0;
+      surface.scrollTop = 0;
+    });
+    inform('已选入 ' + next.items.length + ' 件商品。请替换插图，核对售价和币种。');
+  } catch (err) {
+    selectionError(err.message);
+  }
+};
+function fit() {
+  const a = $('stage').getBoundingClientRect();
+  if (!a.width || !a.height) return;
+  const compact = window.innerWidth <= 800;
+  const border = phone ? 10 : 2;
+  const logical = phone ? 390 : 1120;
+  const space = a.width - (compact ? 24 : 46) - border;
+  const scale = Math.max(0.15, Math.min(1, space / logical));
+  const h = Math.min(
+    phone ? 844 * scale : Infinity,
+    Math.max(120, a.height - (compact ? 21 : 42) - border),
+  );
+  const v = $('viewport'),
+    f = $('canvas');
+  v.classList.toggle('phone', phone);
+  v.style.width = Math.floor(logical * scale + border) + 'px';
+  v.style.height = Math.floor(h + border) + 'px';
+  f.style.width = logical + 'px';
+  f.style.height = Math.ceil(h / scale) + 'px';
+  f.style.transform = 'scale(' + scale + ')';
+  $('desk').setAttribute('aria-pressed', String(!phone));
+  $('phone').setAttribute('aria-pressed', String(phone));
+}
+function preview() {
+  try {
+    const markup = Weave.render(model, true);
+    // Inline sandboxed markup also works when opening the editor via file://.
+    const frame = $('canvas');
+    const previous = frame.contentDocument?.scrollingElement?.scrollTop || 0;
+    // Scripts in the frame stay disabled. Only the parent handles preview actions.
+    frame.onload = () => {
+      const doc = frame.contentDocument;
+      if (!doc?.scrollingElement) return;
+      doc.scrollingElement.scrollTop = previous;
+      if (section === 'items') frameFocus(doc);
+      doc.addEventListener('click', (e) => {
+        const target = e.target.closest('button[data-jump]')?.dataset.jump;
+        if (target === 'top') doc.scrollingElement.scrollTop = 0;
+        if (target === 'collection')
+          doc.scrollingElement.scrollTop += doc
+            .getElementById('collection')
+            .getBoundingClientRect().top;
+      });
+      doc.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && document.body.classList.contains('focus')) toggleFull();
+      });
+    };
+    frame.srcdoc = markup;
+    fit();
+  } catch (err) {
+    alertUser(err.message);
+  }
+}
+function toggleFull() {
+  const mode = document.body.classList.toggle('focus');
+  $('expand').textContent = mode ? '返回编辑' : '全页预览';
+  fit();
+}
+function saveFile(name, payload, type) {
+  const href = URL.createObjectURL(new Blob([payload], { type }));
+  const a = document.createElement('a');
+  a.href = href;
+  a.download = name;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(href), 30000);
+}
+$('open').onclick = () => $('draft').click();
+$('draft').onchange = async (e) => {
+  const file = e.target.files[0];
+  e.target.value = '';
+  if (!file) return;
+  const ticket = sequence;
+  try {
+    if (file.size > Weave.MAX_JSON) throw Error('草稿最大 16 MiB。');
+    const data = Weave.readDraft(
+      new TextDecoder('utf-8', { fatal: true }).decode(await file.arrayBuffer()),
+    );
+    for (const str of [data.image, ...data.items.map((p) => p.image)]) await checkPhoto(str);
+    if (ticket !== sequence) {
+      inform('编辑内容已变化，请重新打开草稿。');
+      return;
+    }
+    const apply = () => {
+      checkpoint();
+      model = data;
+      current = 0;
+      section = 'page';
+      surface.scrollTop = 0;
+      frameFocus($('canvas').contentDocument);
+      changed();
+      dirty = false;
+      updateButtons();
+      inform('已载入草稿');
+    };
+    if (dirty) ask('用导入的草稿替换当前内容？', '建议先保存目前编辑的版本。替换后也可以撤销。', apply);
+    else apply();
+  } catch (err) {
+    alertUser('无法打开草稿：' + err.message);
+  }
+};
+$('save').onclick = () => {
+  try {
+    const json = JSON.stringify(Weave.validate(model, { draft: true }), null, 2) + '\n';
+    if (new Blob([json]).size > Weave.MAX_JSON) throw Error('草稿大于 16 MiB，请减少图片。');
+    saveFile('pageweave.json', json, 'application/json;charset=utf-8');
+    fieldKey = '';
+    dirty = false;
+    updateButtons();
+    inform('已请求下载 JSON，请保留文件以便再次编辑。');
+  } catch (err) {
+    alertUser(err.message);
+  }
+};
+$('export').onclick = () => {
+  try {
+    const html = Weave.render(model);
+    saveFile('index.html', html, 'text/html;charset=utf-8');
+    alertUser('');
+    inform('已请求下载网页 · 草稿需另外保存');
+  } catch (err) {
+    alertUser(err.message);
+  }
+};
+$('reset').onclick = () =>
+  ask('恢复示例内容？', '当前草稿将替换为示例商品和插画。操作可撤销。', () => {
+    mutate(() => {
+      section = 'page';
+      current = 0;
+      model = Weave.validate(EXAMPLE);
+      surface.scrollTop = 0;
+      frameFocus($('canvas').contentDocument);
+    });
+  });
+$('undo').onclick = () => restore(undo, redo);
+$('redo').onclick = () => restore(redo, undo);
+$('expand').onclick = toggleFull;
+$('desk').onclick = () => {
+  phone = false;
+  fit();
+};
+$('phone').onclick = () => {
+  phone = true;
+  fit();
+};
+for (const b of document.querySelectorAll('[data-tab]'))
+  b.onclick = () => {
+    section = b.dataset.tab;
+    fieldKey = '';
+    buildForm();
+    surface.scrollTop = 0;
+    frameFocus($('canvas').contentDocument);
+  };
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && document.body.classList.contains('focus') && !$('confirm').open)
+    toggleFull();
+});
+new ResizeObserver(fit).observe($('stage'));
+window.addEventListener('resize', fit);
+buildForm();
+updateButtons();
+preview();
+
+    </script>
+  </body>
+</html>
